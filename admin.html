@@ -46,6 +46,7 @@ function parseWordXml(xml){
    if(val&&val!=="AUTO"&&(/^(FF0000|C00000|C0504D|E60000|RED)$/.test(val)||(/^([A-F0-9]{6})$/.test(val)&&parseInt(val.slice(0,2),16)>parseInt(val.slice(1,2),16)*1.5&&parseInt(val.slice(0,2),16)>150&&parseInt(val.slice(2,4),16)<100&&parseInt(val.slice(4,6),16)<100)))red=true;
    text+=t;
   }
+  if(!text.trim())text=(p.textContent||"").replace(/\\s+/g," ");
   const styleNode=p.getElementsByTagNameNS("*","pStyle")[0];
   const style=styleNode?(styleNode.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main","val")||styleNode.getAttribute("w:val")||styleNode.getAttribute("val")||""):"";
   if(text.trim())out.push({text:text.trim(),red,style});
@@ -55,8 +56,10 @@ function parseWordXml(xml){
 function wordToQuestions(paragraphs){
  const blocks=[];let cur=null;
  for(const p of paragraphs){
-  const m=p.text.match(/^\s*(?:Câu|Cau)\s*(\d+)\s*[.:)\-]?\s*(.*)$/i);
-  const isQuestionParagraph=p.style==="Question" || (!!m && !/^\s*(?:đáp án|đáp an)\b/i.test(m[2]||""));
+  // Stop when the document reaches the repeated answer-key section.
+  if(/^\\s*(?:Câu|Cau)\\s*\\d+\\s*[:.]\\s*đáp\\s*án\\b/i.test(p.text))break;
+  const m=p.text.match(/^\\s*(?:Câu|Cau)\\s*(\\d+)\\s*[.:)\\-]?\\s*(.*)$/i);
+  const isQuestionParagraph=!!m && !/^\\s*(?:đáp án|đáp an)\\b/i.test(m[2]||"");
   if(isQuestionParagraph&&m){if(cur)blocks.push(cur);cur={number:Number(m[1]),parts:[],options:["","","",""],reds:[false,false,false,false],explanation:[],citation:[],topic:""};if(m[2])cur.parts.push({text:m[2],red:p.red});continue}
   if(cur)cur.parts.push(p);
  }

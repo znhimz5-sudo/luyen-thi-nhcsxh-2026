@@ -602,30 +602,74 @@ guard();
  el("parseJson").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();readJsonFallback(null);},true);
  el("jsonFile").addEventListener("change",e=>{e.stopImmediatePropagation();if(e.target.files?.[0])readJsonFallback(e.target.files[0]);},true);
  const parseDocxFallback=async file=>{
-  if(!window.JSZip)throw Error("Thư viện JSZip chưa tải được. Hãy tải lại trang hoặc kiểm tra kết nối.");
-  const zip=await JSZip.loadAsync(file),entry=zip.file("word/document.xml");if(!entry)throw Error("File DOCX không có word/document.xml.");
+  if(!window.JSZip)throw Error("Thư viện JSZip chưa tải được. Hãy tải lại trang.");
+  const zip=await JSZip.loadAsync(file),entry=zip.file("word/document.xml");
+  if(!entry)throw Error("File Word không chứa word/document.xml hợp lệ.");
   const xml=await entry.async("string"),doc=new DOMParser().parseFromString(xml,"application/xml");
-  if(doc.querySelector("parsererror"))throw Error("File Word bị lỗi cấu trúc.");
+  if(doc.getElementsByTagName("parsererror").length)throw Error("Không đọc được cấu trúc DOCX.");
   const paras=[...doc.getElementsByTagNameNS("*","p")].map(p=>{
-   const text=(p.textContent||"").replace(/\\s+/g," ").trim();let red=false;
-   for(const n of p.getElementsByTagNameNS("*","color")){const v=(n.getAttribute("w:val")||n.getAttribute("val")||"").replace("#","").toUpperCase();if(["FF0000","C00000","C0504D","RED"].includes(v)||(v.length===6&&parseInt(v.slice(0,2),16)>150&&parseInt(v.slice(2,4),16)<100&&parseInt(v.slice(4,6),16)<100)){red=true;break;}}
+   const text=[...p.getElementsByTagNameNS("*","t")].map(n=>n.textContent||"").join("").replace(/\s+/g," ").trim();
+   if(!text)return null;
+   let red=false;
+   for(const color of p.getElementsByTagNameNS("*","color")){
+    const v=(color.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main","val")||color.getAttribute("w:val")||color.getAttribute("val")||"").replace("#","").toUpperCase();
+    if(/^(FF0000|C00000|C0504D|E60000|RED)$/.test(v)||(/^[A-F0-9]{6}$/.test(v)&&parseInt(v.slice(0,2),16)>150&&parseInt(v.slice(2,4),16)<100&&parseInt(v.slice(4,6),16)<100)){red=true;break;}
+   }
    return {text,red};
-  }).filter(p=>p.text);
-  const split=paras.findIndex(p=>/^PHẦN\\s+II\\s*\\.\\s*ĐÁP\\s*ÁN/i.test(p.text)),part1=split<0?paras:paras.slice(0,split),part2=split<0?[]:paras.slice(split+1);
-  const keys=new Map(),details=new Map();let active=null;
-  for(const p of part2){const m=p.text.match(/^\\s*Câu\\s*(\\d+)\\s*[:.]\\s*Đáp\\s*án\\s*([A-D])\\b/i);if(m){active=+m[1];keys.set(active,"ABCD".indexOf(m[2].toUpperCase()));details.set(active,{explanation:"",citation:""});continue;}if(active!==null){const d=details.get(active),cm=p.text.match(/(?:Viện dẫn|Căn cứ)(?:\\s*[:：]\\s*|\\s+)(.*)$/i);if(cm){d.explanation+=(d.explanation?"\\n":"")+p.text.slice(0,cm.index).trim();d.citation+=(d.citation?"\\n":"")+cm[1].trim();}else d.explanation+=(d.explanation?"\\n":"")+p.text;}}
+  }).filter(Boolean);
+  const splitAt=paras.findIndex(p=>/^\s*PHẦN\s+II\s*\.\s*ĐÁP\s*ÁN/i.test(p.text));
+  const partI=splitAt<0?paras:paras.slice(0,splitAt),partII=splitAt<0?[]:paras.slice(splitAt+1);
+  const answerKey=new Map(),answerDetails=new Map();let activeNo=null;
+  for(const p of partII){
+   const m=p.text.match(/^\s*Câu\s*(\d+)\s*[:.]\s*Đáp\s*án\s*([A-D])\b/i);
+   if(m){activeNo=Number(m[1]);answerKey.set(activeNo,"ABCD".indexOf(m[2].toUpperCase()));answerDetails.set(activeNo,{explanation:"",citation:""});continue;}
+   if(activeNo!==null&&!/^\s*\d+\./.test(p.text)){
+    const d=answerDetails.get(activeNo);if(!d)continue;
+    const cm=p.text.match(/(?:Viện dẫn|Căn cứ)(?:\s*[:：]\s*|\s+)(.*)$/i);
+    if(cm){const before=p.text.slice(0,cm.index).trim();if(before)d.explanation+=(d.explanation?"\n":"")+before;d.citation+=(d.citation?"\n":"")+cm[1].trim();}
+    else d.explanation+=(d.explanation?"\n":"")+p.text.trim();
+   }
+  }
   const blocks=[];let cur=null;
-  for(const p of part1){const m=p.text.match(/^\\s*(?:Câu|Cau)\\s*(\\d+)\\s*[.:)\\-]?\\s*(.*)$/i);if(m){if(cur)blocks.push(cur);cur={n:+m[1],q:[],o:["","","",""],red:[false,false,false,false],ex:"",ci:"",started:false};if(m[2])cur.q.push(m[2]);continue;}if(cur)cur.q.push(p);}
+  for(const p of partI){
+   const m=p.text.match(/^\s*(?:Câu|Cau)\s*(\d+)\s*[.:)\-]?\s*(.*)$/i);
+   if(m&&!/^\s*(?:đáp án|đáp an)\b/i.test(m[2]||"")){
+    if(cur)blocks.push(cur);
+    cur={number:Number(m[1]),parts:[],options:["","","",""],reds:[false,false,false,false]};
+    if(m[2])cur.parts.push({text:m[2],red:p.red});
+    continue;
+   }
+   if(cur)cur.parts.push(p);
+  }
   if(cur)blocks.push(cur);
-  if(!blocks.length)throw Error("Không tìm thấy câu hỏi bắt đầu bằng “Câu 1.” trong file Word.");
-  const rows=blocks.map(b=>{let q=[];for(const p0 of b.q){const p=typeof p0==="string"?{text:p0,red:false}:p0;const m=p.text.match(/^\\s*([A-D])\\s*[.):-]\\s*(.*)$/i);if(m){const x="ABCD".indexOf(m[1].toUpperCase());b.o[x]=m[2].trim();b.red[x]=p.red;b.started=true;}else if(!b.started)q.push(p.text);else if(/^\\s*(giải thích|phân tích)\\s*[:：-]/i.test(p.text))b.ex+=p.text.replace(/^\\s*(giải thích|phân tích)\\s*[:：-]?\\s*/i,"");else if(/^\\s*(viện dẫn|căn cứ)\\s*[:：-]/i.test(p.text))b.ci+=p.text.replace(/^\\s*(viện dẫn|căn cứ)\\s*[:：-]?\\s*/i,"");}
-   if(b.o.some(x=>!x))throw Error("Câu "+b.n+" chưa nhận diện đủ phương án A–D.");
-   const red=b.red.map((v,i)=>v?i:-1).filter(i=>i>=0),key=keys.get(b.n),d=details.get(b.n)||{};
-   const ans=key!==undefined?key:(red.length===1?red[0]:-1);if(ans<0)throw Error("Câu "+b.n+" không xác định được đáp án. Cần tô đỏ đúng một phương án hoặc có đáp án ở Phần II.");
-   if(!q.length)throw Error("Câu "+b.n+" thiếu nội dung.");
-   return {question_number:b.n,topic:"",question_text:q.join("\\n"),options:b.o,correct_option:ans,explanation:b.ex||d.explanation||"",citation:b.ci||d.citation||"",source_excerpt:""};
+  if(!blocks.length)throw Error("Không tìm thấy câu hỏi. Bộ đọc đã đọc "+paras.length+" đoạn văn nhưng không nhận diện được tiêu đề dạng “Câu 1:”.");
+  const warnings=[];
+  const rows=blocks.map(b=>{
+   const question=[];let seenOption=false,explanation=[],citation=[];
+   for(const p of b.parts){
+    const s=p.text;
+    const om=s.match(/^\s*([A-Da-d])\s*[.\):\-]\s*(.*)$/);
+    if(om){const idx="ABCD".indexOf(om[1].toUpperCase());b.options[idx]=om[2].trim();b.reds[idx]=p.red;seenOption=true;continue;}
+    if(seenOption&&/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]/i.test(s)){explanation.push(s.replace(/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]?\s*/i,""));continue;}
+    if(seenOption&&/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]/i.test(s)){citation.push(s.replace(/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]?\s*/i,""));continue;}
+    if(!seenOption)question.push(s);
+    else if(explanation.length)explanation.push(s);
+    else if(citation.length)citation.push(s);
+   }
+   if(b.options.some(x=>!x))throw Error("Câu "+b.number+" chưa nhận diện đủ 4 phương án A–D. Tài liệu mẫu đang dùng phương án chữ thường a., b., c., d.; hãy kiểm tra bố cục câu này.");
+   if(!question.length)throw Error("Câu "+b.number+" thiếu nội dung câu hỏi.");
+   const red=b.reds.map((v,i)=>v?i:-1).filter(i=>i>=0),key=answerKey.get(b.number);
+   let answer;
+   if(key!==undefined){answer=key;if(red.length!==1||red[0]!==key)warnings.push("Câu "+b.number+": đáp án Phần II là "+ "ABCD"[key]+"; hệ thống ưu tiên đáp án Phần II.");}
+   else if(red.length===1)answer=red[0];
+   else throw Error("Câu "+b.number+" không có đáp án trong Phần II và không có đúng một phương án màu đỏ.");
+   const detail=answerDetails.get(b.number)||{explanation:"",citation:""};
+   return {question_number:b.number,topic:"",question_text:question.join("\n"),options:b.options,correct_option:answer,explanation:explanation.join("\n").trim()||detail.explanation,citation:citation.join("\n").trim()||detail.citation,source_excerpt:""};
   });
+  const missing=blocks.filter(b=>!answerKey.has(b.number)).map(b=>b.number);
+  if(missing.length)warnings.push("Không tìm thấy đáp án Phần II cho câu: "+missing.join(", ")+". Các câu này được xác định từ màu đỏ ở Phần I.");
   previewImport(normalizeImport(rows),file.name);
+  if(warnings.length){const n=el("previewErrors");if(n)n.textContent=warnings.join(" ");}
  };
  el("parseDocx").addEventListener("click",async e=>{e.preventDefault();e.stopImmediatePropagation();try{const f=el("docxFile").files?.[0];if(!f)throw Error("Hãy chọn file Word .docx.");await parseDocxFallback(f);}catch(err){el("preview").classList.add("hidden");status("Không đọc được Word: "+(err.message||err),true);}},true);
  el("targetExam").addEventListener("change",()=>{el("confirmImport").disabled=!importRows.length||!el("targetExam").value;},true);

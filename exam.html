@@ -1602,9 +1602,10 @@
           q: String(row.question_text || ""),
           opts: Array.isArray(row.options) ? row.options.map(function(option) { return String(option ?? ""); }) : [],
           ans: Number(row.correct_option),
-          exp: explanation + (citation ? (explanation ? "\\n\\n" : "") + "Viện dẫn: " + citation : "")
+          exp: explanation + (citation ? (explanation ? "\n\n" : "") + "Viện dẫn: " + citation : "")
         };
       });
+      if (QUESTIONS.length) state.currentId = QUESTIONS[0].id;
       populateTopicSelect();
       let saved = null;
       try {

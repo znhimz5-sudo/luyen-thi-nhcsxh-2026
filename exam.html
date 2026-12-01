@@ -829,7 +829,7 @@
     <header class="dossier-header">
       <div class="dossier-bar">
         <div class="dossier-bar-left">
-          <span class="dossier-meta" id="exam-meta">BỘ ĐỀ ĐANG LUYỆN · NHCSXH 2026</span>
+          <span class="dossier-meta" id="exam-meta">BỘ ĐỀ ĐANG LUYỆN</span>
         </div>
         <a href="index.html" class="btn btn-secondary" style="text-decoration:none;min-height:36px">← Thư viện đề thi</a><span class="dossier-meta" id="save-status">Sẵn sàng lưu tiến độ</span>
       </div>
@@ -1537,7 +1537,7 @@
           content: csvContent,
           contentType: `text/csv`,
           encoding: `UTF-8`,
-          filename: `ket-qua-luyen-thi-nhcsxh-2026.csv`
+          filename: `ket-qua-luyen-thi-2026.csv`
         });
       }
     }
@@ -1573,7 +1573,7 @@
       examRecord = examData;
       document.title = examRecord.title + " | Luyện thi Xuân Hiếu";
       document.getElementById("exam-title").textContent = examRecord.title;
-      document.getElementById("exam-meta").textContent = (examRecord.category || "BỘ ĐỀ LUYỆN THI") + " · NHCSXH 2026";
+      document.getElementById("exam-meta").textContent = (examRecord.category || "BỘ ĐỀ LUYỆN THI");
       document.querySelector(".standfirst").textContent = examRecord.description || "Làm bài, theo dõi tiến độ và xem giải thích – viện dẫn cho từng câu hỏi.";
       const { data: rows, error: questionError } = await db.from("questions").select("*").eq("exam_id", examRecord.id).order("question_number", { ascending: true });
       if (questionError) {

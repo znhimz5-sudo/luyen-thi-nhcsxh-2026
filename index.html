@@ -29,6 +29,107 @@
 .card .ico{background:rgba(255,255,255,.88);color:#087447;box-shadow:0 5px 18px #002d2030}
 .card .status{background:rgba(255,255,255,.94);box-shadow:0 3px 12px #002d2020}
 @media(max-width:560px){.card{padding-top:132px}.card .ctop{height:116px}}
+
+/* ===== DARK PREMIUM THEME ===== */
+:root{
+ --g:#34d399;--d:#10b981;--p:#102c29;--ink:#edf7f4;--muted:#9aada8;
+ --line:rgba(148,190,177,.17);color-scheme:dark
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+ radial-gradient(ellipse at 12% 5%,rgba(16,185,129,.13),transparent 34%),
+ radial-gradient(ellipse at 88% 24%,rgba(59,130,246,.10),transparent 32%),
+ radial-gradient(ellipse at 50% 100%,rgba(16,185,129,.07),transparent 42%),
+ #071310;color:var(--ink)
+}
+.top{
+ background:rgba(5,18,15,.88);border-bottom:1px solid rgba(110,231,183,.14);
+ backdrop-filter:blur(18px);box-shadow:0 8px 32px rgba(0,0,0,.22);
+ position:sticky;top:0;z-index:20
+}
+.brand{letter-spacing:-.035em;text-shadow:0 0 24px rgba(52,211,153,.24)}
+.tag{color:#a8c7ba}
+.nav a{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07)}
+.nav a:hover{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.35);color:#d1fae5}
+.nav a.active{background:linear-gradient(135deg,#34d399,#059669);color:#03251b;border-color:transparent;box-shadow:0 5px 22px rgba(16,185,129,.24)}
+.hero{
+ background:linear-gradient(112deg,rgba(2,23,17,.96),rgba(4,53,39,.91) 55%,rgba(6,39,43,.88));
+ border:1px solid rgba(110,231,183,.20);box-shadow:0 24px 70px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08)
+}
+.hero::before{
+ background:
+ linear-gradient(90deg,rgba(2,20,15,.93),rgba(3,42,31,.77) 55%,rgba(3,35,38,.62)),
+ url("https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1800&q=85") center 48%/cover no-repeat;
+ animation:heroBreath 18s ease-in-out infinite alternate
+}
+.hero::after{border-color:rgba(110,231,183,.18);box-shadow:0 0 0 32px rgba(110,231,183,.045),0 0 0 68px rgba(110,231,183,.025)}
+.art{box-shadow:inset 0 1px rgba(255,255,255,.35),0 18px 48px rgba(0,0,0,.38),0 0 38px rgba(52,211,153,.12)}
+.eyebrow{color:#8df0c3}
+.hero h1{ text-shadow:0 4px 28px rgba(0,0,0,.45)}
+.hero p{color:#c0ddd0}
+.search{
+ background:rgba(5,22,17,.84);color:#effcf6;border:1px solid rgba(167,211,192,.25);
+ box-shadow:inset 0 1px rgba(255,255,255,.04)
+}
+.search::placeholder{color:#829c91}
+.search:hover{border-color:rgba(52,211,153,.55)}
+.search:focus{background:#0b211a;border-color:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.13),0 8px 30px rgba(0,0,0,.22)}
+.filter{
+ background:rgba(14,34,27,.86);border-color:rgba(148,190,177,.2);color:#c8dcd2;
+ box-shadow:0 5px 18px rgba(0,0,0,.12)
+}
+.filter:hover{background:rgba(16,78,56,.55);border-color:rgba(52,211,153,.5);color:#d1fae5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.filter.active{background:linear-gradient(135deg,#34d399,#059669);border-color:transparent;color:#03251b;box-shadow:0 7px 22px rgba(16,185,129,.2)}
+.date-filters{
+ background:rgba(12,30,24,.88);border-color:var(--line);color:#a9c1b6;
+ box-shadow:0 8px 28px rgba(0,0,0,.15)
+}
+.date-label{color:#e3f3eb}
+.date-filters input{background:#081a14;border-color:rgba(148,190,177,.24);color:#e7f6ee}
+.date-filters input:focus{outline:2px solid rgba(52,211,153,.25);border-color:#34d399}
+.date-filters button{background:rgba(52,211,153,.13);color:#8df0c3;border:1px solid rgba(52,211,153,.18)}
+.date-filters button:hover{background:rgba(52,211,153,.22)}
+.head h2{color:#f0faf5}
+.head p{color:#91aaa0}
+#count{color:#8ee9bd}
+.card{
+ background:linear-gradient(155deg,rgba(18,42,33,.97),rgba(9,25,20,.98));
+ border:1px solid rgba(148,190,177,.17);box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)
+}
+.card:hover{
+ transform:translateY(-8px);border-color:rgba(52,211,153,.55);
+ box-shadow:0 24px 48px rgba(0,0,0,.38),0 0 0 1px rgba(52,211,153,.08),0 0 34px rgba(16,185,129,.09)
+}
+.card.primary{border:1px solid rgba(52,211,153,.62);box-shadow:0 12px 36px rgba(16,185,129,.09),inset 0 0 28px rgba(16,185,129,.035)}
+.card.primary:hover{border-color:#6ee7b7;box-shadow:0 25px 54px rgba(0,0,0,.42),0 0 38px rgba(16,185,129,.14)}
+.card h3{color:#effaf4}
+.card p{color:#a9bdb3}
+.card .meta{border-color:rgba(148,190,177,.15);color:#9fb6aa}
+.card .ico{background:rgba(4,26,19,.88);color:#6ee7b7;box-shadow:0 6px 20px rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12)}
+.card:hover .ico{background:#0d3829;color:#a7f3d0}
+.card .status{background:rgba(5,25,18,.91);color:#a7f3d0;border:1px solid rgba(110,231,183,.22)}
+.posted-at{background:rgba(5,20,15,.88);color:#a8d8c0;border:1px solid rgba(110,231,183,.15)}
+.open{
+ background:linear-gradient(110deg,#059669,#34d399);color:#03251b;
+ box-shadow:0 5px 18px rgba(16,185,129,.13)
+}
+.open:hover{box-shadow:0 10px 28px rgba(16,185,129,.28);filter:brightness(1.08)}
+.empty{background:rgba(12,30,24,.9);border:1px dashed rgba(148,190,177,.24);color:#a8bdb2}
+.note{background:linear-gradient(110deg,rgba(16,80,57,.38),rgba(10,45,37,.5));border:1px solid rgba(52,211,153,.16);color:#b9e7d1}
+footer{background:#050f0c;color:#9cb7aa;border-top:1px solid rgba(110,231,183,.12)}
+footer a{color:#6ee7b7}
+.nav a:focus-visible,.filter:focus-visible,.open:focus-visible{outline:3px solid #6ee7b7;outline-offset:4px}
+@keyframes heroBreath{from{background-position:48% 48%}to{background-position:54% 52%}}
+@media(prefers-reduced-motion:no-preference){
+ .hero{animation:heroIn .75s cubic-bezier(.2,.8,.2,1) both}
+ .card{animation:cardIn .55s both}
+ .card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}
+ .card:nth-child(4){animation-delay:.15s}.card:nth-child(5){animation-delay:.2s}
+}
+@keyframes heroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
 </style></head><body><header class="top"><div><div class="brand">Luyện thi </div><div class="tag">Học tốt hôm nay – Vững vàng nghiệp vụ ngày mai!</div></div><nav class="nav"><a class="active" href="index.html">▣ Thư viện đề thi</a><a href="quiz.html">▤ Luyện thi</a></nav></header><main><section class="hero"><div class="art">📚</div><div><div class="eyebrow">Hệ thống ôn luyện</div><h1>Thư viện đề thi</h1><p>Tổng hợp các bộ đề thi, giúp bạn ôn luyện hiệu quả</p><input id="search" class="search" placeholder="⌕  Tìm kiếm bộ đề thi... (ví dụ: tín dụng, nghiệp vụ, 2026)"></div></section><div class="filters"><button class="filter active" data-cat="all">▦ Tất cả</button><button class="filter" data-cat="Đề thi tổng hợp">▤ Đề thi tổng hợp</button><button class="filter" data-cat="Nghiệp vụ tín dụng">♧ Nghiệp vụ tín dụng</button><button class="filter" data-cat="Chuyên đề khác">★ Chuyên đề khác</button></div><div class="date-filters"><span class="date-label">Lọc ngày đăng:</span><label>Từ ngày <input id="dateFrom" type="date" aria-label="Từ ngày đăng"></label><label>Đến ngày <input id="dateTo" type="date" aria-label="Đến ngày đăng"></label><button id="clearDates" type="button">Xóa lọc ngày</button></div><div class="head"><div><h2>Danh sách bộ đề</h2><p>Chọn bộ đề bạn muốn ôn luyện</p></div><span id="count"></span></div><section id="cards" class="cards"><div class="empty">Đang tải thư viện đề thi…</div></section><div class="note">💡 Mỗi bộ đề có dữ liệu và tiến độ riêng. Khu vực quản trị dành cho người được cấp quyền.</div></main><footer>Học tập hôm nay – Thành công ngày mai　 ·　 <a href="admin.html">Quản trị hệ thống</a></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");let exams=[],cat="all";const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));function draw(){let q=document.getElementById("search").value.toLowerCase().trim(),from=document.getElementById("dateFrom").value,to=document.getElementById("dateTo").value,a=exams.filter(e=>{let day=e.created_at?new Date(e.created_at).toLocaleDateString("sv-SE"):"";return(cat==="all"||e.category===cat)&&[e.title,e.description,e.category,e.slug].join(" ").toLowerCase().includes(q)&&(!from||(day&&day>=from))&&(!to||(day&&day<=to))});document.getElementById("count").textContent=a.length+" bộ đề";document.getElementById("cards").innerHTML=a.length?a.map(e=>{let main=e.slug==="nhcsxh-2026-bo-de-chinh";return '<article class="card '+(main?'primary':'')+'"><div class="ctop" style="background-image:linear-gradient(90deg,rgba(3,58,42,.58),rgba(3,58,42,.08)),url(&quot;'+esc(e.cover_image||"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80")+'&quot;);background-position:center;background-size:cover"><div class="ico">'+(main?'☷':'🎁')+'</div><span class="status">'+(main?'🟢 Đang sử dụng':e.status==="important"?'⭐ Quan trọng':e.status==="active"?'🟢 Đang sử dụng':e.status==="published"?'🚀 Đã xuất bản':'📝 Bản nháp')+'</span></div><span class="posted-at">Đăng: '+(e.created_at?new Date(e.created_at).toLocaleDateString("vi-VN"):'Chưa rõ ngày')+'</span><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"Bộ câu hỏi luyện tập")+'</p><div class="meta">▥ '+Number(e.question_count||0)+' câu hỏi · '+esc(e.category||"Tổng hợp")+'</div><a class="open" href="'+(main?'quiz.html':'exam.html?slug='+encodeURIComponent(e.slug))+'">▶　Vào luyện thi</a></article>'}).join(""):'<div class="empty">Không tìm thấy bộ đề phù hợp.</div>'}async function load(){let {data,error}=await db.from("exams").select("id,slug,title,description,category,question_count,status,sort_order,created_at,cover_image").neq("status","draft").order("sort_order").order("created_at");if(error){document.getElementById("cards").innerHTML='<div class="empty">Không tải được thư viện đề thi. Hãy tải lại trang.</div>';console.error(error);return}exams=data||[];draw()}document.getElementById("search").addEventListener("input",draw);document.getElementById("dateFrom").addEventListener("change",draw);document.getElementById("dateTo").addEventListener("change",draw);document.getElementById("clearDates").addEventListener("click",()=>{document.getElementById("dateFrom").value="";document.getElementById("dateTo").value="";draw()});document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelector(".filter.active")?.classList.remove("active");b.classList.add("active");cat=b.dataset.cat;draw()});load();
 </script></body></html>

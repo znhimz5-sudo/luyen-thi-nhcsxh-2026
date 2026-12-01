@@ -450,13 +450,31 @@ guard();
   });
  }
  let dbPromise=client();
+ function safeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+ async function loadAdminLists(db){
+  const draft=document.getElementById("draftList"),library=document.getElementById("examList"),target=document.getElementById("targetExam");
+  if(draft)draft.textContent="Đang tải bản nháp…";
+  if(library)library.textContent="Đang tải thư viện…";
+  const {data,error}=await db.from("exams").select("*").order("created_at",{ascending:false});
+  if(error){
+   const message="Không tải được dữ liệu bộ đề: "+error.message;
+   if(draft)draft.textContent=message;if(library)library.textContent=message;
+   if(target)target.innerHTML='<option value="">'+safeText(message)+'</option>';
+   return;
+  }
+  const exams=data||[];
+  if(target)target.innerHTML=exams.map(e=>'<option value="'+safeText(e.id)+'">'+safeText(e.title)+' ('+safeText(e.status)+')</option>').join("");
+  if(draft)draft.innerHTML=exams.filter(e=>e.status==="draft").map(e=>'<div class="item"><div><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu · '+safeText(e.category||"")+'</div></div></div>').join("")||'<div class="msg">Chưa có bài đăng nháp nào.</div>';
+  if(library)library.innerHTML=exams.map(e=>'<div class="item"><div><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu · '+safeText(e.category||"")+' · '+safeText(e.status||"")+'</div></div></div>').join("")||'<div class="msg">Thư viện chưa có bộ đề nào.</div>';
+ }
  async function enter(user,db){
   const {data,error}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
   if(error)throw new Error("Đăng nhập thành công nhưng không đọc được quyền admin: "+error.message);
   if(data?.role!=="admin")throw new Error("Tài khoản đã đăng nhập nhưng hồ sơ chưa có role=admin.");
   reveal(user);
   show("Đã đăng nhập và xác minh quyền quản trị.",false);
-  if(typeof window.refresh==="function")await window.refresh();
+  await loadAdminLists(db);
+  if(typeof window.refresh==="function")try{await window.refresh();}catch(e){console.error("Main refresh failed",e);}
  }
  document.addEventListener("submit",async function(e){
   if(!e.target||e.target.id!=="loginForm")return;

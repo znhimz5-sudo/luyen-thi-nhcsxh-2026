@@ -822,6 +822,107 @@
         scroll-behavior: auto !important;
       }
     }
+
+    /* ===== Premium sample theme: only exam slug=aaaa ===== */
+    body.sample-exam {
+      --background:#f3f6ff;
+      --surface-container-low:rgba(255,255,255,.94);
+      --surface-container:#edf2ff;
+      --surface-container-high:#dfe7fb;
+      --on-surface:#17233d;
+      --on-surface-variant:#63708b;
+      --outline:#23375f;
+      --outline-variant:#dbe3f3;
+      --primary:#263e78;
+      --on-primary:#fff;
+      --primary-container:#f6c85f;
+      --on-primary-container:#25345b;
+      --secondary:#4267c7;
+      --tertiary:#9a6417;
+      --positive:#16845d;
+      --positive-bg:#e5f8ef;
+      --warning-bg:#fff3d6;
+      --error:#c44554;
+      --error-bg:#fff0f1;
+      background:
+        radial-gradient(ellipse at 8% 5%,rgba(112,145,235,.20),transparent 34rem),
+        radial-gradient(ellipse at 94% 24%,rgba(246,200,95,.19),transparent 30rem),
+        linear-gradient(135deg,#f5f7ff 0%,#eef3ff 48%,#f8faff 100%);
+      background-attachment:fixed;
+    }
+    body.sample-exam::before, body.sample-exam::after {
+      content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;
+      filter:blur(2px);opacity:.55;
+    }
+    body.sample-exam::before{width:240px;height:240px;top:18%;left:-115px;background:radial-gradient(circle,rgba(91,126,220,.20),transparent 70%);animation:sampleFloat 13s ease-in-out infinite}
+    body.sample-exam::after{width:300px;height:300px;right:-145px;bottom:8%;background:radial-gradient(circle,rgba(248,197,86,.20),transparent 70%);animation:sampleFloat 16s ease-in-out infinite reverse}
+    @keyframes sampleFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(12px,-22px,0)}}
+    body.sample-exam .page-grid{max-width:1440px;gap:22px;padding:clamp(14px,2.4vw,32px);overflow:visible}
+    body.sample-exam .dossier-header{
+      position:relative;padding:22px 26px 25px;border:1px solid rgba(255,255,255,.9);
+      border-radius:24px;background:linear-gradient(120deg,rgba(255,255,255,.96),rgba(239,244,255,.9));
+      box-shadow:0 18px 55px rgba(42,67,126,.10);overflow:hidden
+    }
+    body.sample-exam .dossier-header::after{content:"✦";position:absolute;right:34px;top:20px;font-size:68px;line-height:1;color:rgba(75,105,183,.09);transform:rotate(12deg)}
+    body.sample-exam .dossier-bar{border-bottom:1px solid #dfe6f5}
+    body.sample-exam .dossier-pill{border-radius:999px;background:#e9efff;color:#3656a3;padding:6px 12px}
+    body.sample-exam .title{font-family:var(--font-body);font-weight:800;letter-spacing:-.045em;color:#1d315f}
+    body.sample-exam .standfirst{font-weight:500;color:#647394}
+    body.sample-exam .figure-card,body.sample-exam .controls-panel,body.sample-exam .question-card,
+    body.sample-exam .topic-table-wrap,body.sample-exam .aside-box,body.sample-exam .partial-card{
+      border:1px solid rgba(210,221,244,.95);border-radius:18px;background:rgba(255,255,255,.88);
+      box-shadow:0 10px 28px rgba(42,67,126,.07);backdrop-filter:blur(12px);
+      transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease
+    }
+    body.sample-exam .figure-card{position:relative;overflow:hidden;padding:18px 20px}
+    body.sample-exam .figure-card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#6687e5,#f1c45d)}
+    body.sample-exam .figure-card:hover,body.sample-exam .aside-box:hover,body.sample-exam .topic-table-wrap:hover{
+      transform:translateY(-3px);box-shadow:0 16px 36px rgba(42,67,126,.12);border-color:#b9c9ef
+    }
+    body.sample-exam .figure-value{font-family:var(--font-body);font-weight:800;color:#253e79}
+    body.sample-exam .controls-panel{padding:20px 22px}
+    body.sample-exam .control-input,body.sample-exam .control-select{border-radius:12px;border-color:#d7e0f2;background:#fbfcff;transition:all .2s ease}
+    body.sample-exam .control-input:hover,body.sample-exam .control-select:hover{border-color:#9eb3e8;background:#fff}
+    body.sample-exam .control-input:focus,body.sample-exam .control-select:focus{border-color:#6382d3;box-shadow:0 0 0 4px rgba(99,130,211,.13);outline:0}
+    body.sample-exam .btn,body.sample-exam .seg-btn,body.sample-exam .bookmark-btn,body.sample-exam .nav-cell{
+      border-radius:12px;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease,border-color .2s ease
+    }
+    body.sample-exam .btn:hover:not(:disabled),body.sample-exam .seg-btn:hover,body.sample-exam .bookmark-btn:hover{
+      transform:translateY(-2px);box-shadow:0 8px 18px rgba(45,73,143,.15)
+    }
+    body.sample-exam .btn-primary{background:linear-gradient(135deg,#263f7b,#496ac0)}
+    body.sample-exam .btn-primary:hover:not(:disabled){background:linear-gradient(135deg,#1e3264,#3d5cae)}
+    body.sample-exam .btn-gold{background:linear-gradient(135deg,#f8d77f,#f0bd4c);color:#493812}
+    body.sample-exam .seg-btn{background:#f3f6ff;border-color:#dce5f7}
+    body.sample-exam .seg-btn[aria-pressed="true"]{background:linear-gradient(135deg,#263f7b,#5273c9);border-color:#3656a3;box-shadow:0 6px 16px rgba(48,75,147,.2)}
+    body.sample-exam .workspace{grid-template-columns:minmax(0,2.35fr) minmax(280px,.9fr);gap:22px}
+    body.sample-exam .question-card{padding:clamp(18px,2.4vw,30px);gap:20px;box-shadow:0 16px 42px rgba(42,67,126,.09)}
+    body.sample-exam .q-header{border-bottom:1px solid #dfe6f5}
+    body.sample-exam .q-index-badge{border-radius:9px;background:linear-gradient(135deg,#2c477f,#5878c9);padding:7px 12px}
+    body.sample-exam .topic-tag{border-radius:999px;background:#fff3d7;color:#956315;padding:5px 10px}
+    body.sample-exam .q-stem{font-family:var(--font-body);font-weight:750;color:#1e315b}
+    body.sample-exam .option-btn{
+      border:1px solid #dce4f3;border-radius:14px;background:rgba(255,255,255,.9);
+      padding:14px 16px;box-shadow:0 3px 10px rgba(42,67,126,.025);
+      transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease
+    }
+    body.sample-exam .option-btn:hover:not(:disabled){background:#f0f4ff;border-color:#9db2e6;box-shadow:0 9px 22px rgba(53,82,157,.11),inset 4px 0 0 #5274c7;transform:translateX(4px)}
+    body.sample-exam .opt-letter{border-radius:9px;background:#edf2ff;color:#3555a2}
+    body.sample-exam .option-btn.is-correct,body.sample-exam .option-btn.is-wrong{transform:none}
+    body.sample-exam .explanation-box{border:1px solid #dbe6f4;border-radius:16px;background:linear-gradient(135deg,#f0f8f4,#f8fbff)}
+    body.sample-exam .aside-box{padding:18px}
+    body.sample-exam .aside-title{font-family:var(--font-body);font-size:1rem;color:#263d73}
+    body.sample-exam .nav-cell{background:#f9fbff;border-color:#dce4f3}
+    body.sample-exam .nav-cell:hover{transform:translateY(-2px);border-color:#7895dc;box-shadow:0 5px 12px rgba(42,67,126,.12)}
+    body.sample-exam .nav-cell.is-current{box-shadow:0 0 0 2px #4e6fc1;background:#eaf0ff}
+    body.sample-exam .footer-note{border-color:#d8e1f2;color:#687796}
+    body.sample-exam .progress-track{border-radius:999px}
+    body.sample-exam .progress-fill{border-radius:999px;background:linear-gradient(90deg,#496bc1,#8ba6ed)}
+    body.sample-exam .question-card{animation:sampleEnter .42s cubic-bezier(.16,1,.3,1)}
+    @keyframes sampleEnter{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:960px){body.sample-exam .workspace{grid-template-columns:1fr}body.sample-exam .sidebar{display:grid;grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){body.sample-exam .page-grid{padding:12px;gap:14px}body.sample-exam .dossier-header{padding:18px;border-radius:18px}body.sample-exam .dossier-header::after{right:16px;font-size:48px}body.sample-exam .sidebar{display:flex}body.sample-exam .question-card{padding:16px}body.sample-exam .option-btn{padding:12px;grid-template-columns:1.8rem minmax(0,1fr)}body.sample-exam .option-btn .opt-status{grid-column:2}}
+    @media(prefers-reduced-motion:reduce){body.sample-exam::before,body.sample-exam::after{animation:none}}
   </style>
 </head>
 <body>
@@ -982,6 +1083,7 @@
   <script>
     const db = window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");
     const slug = new URLSearchParams(location.search).get("slug");
+    if (slug === "aaaa") document.body.classList.add("sample-exam");
     let examRecord = null;
     let TOPICS = [];
     let QUESTIONS = [];

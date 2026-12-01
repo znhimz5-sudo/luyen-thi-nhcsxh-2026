@@ -306,62 +306,12 @@ footer a{color:#f9a8d4}
  }
 }
 
-/* Sakura hover refinement: faster, denser petals with a soft pink halo */
-.card::before,.card::after{
-  text-shadow:
-    42px 24px 2px rgba(255,153,205,.92),
-    92px 76px 2px rgba(255,190,224,.95),
-    148px 12px 2px rgba(236,72,153,.88),
-    204px 58px 2px rgba(255,174,215,.94),
-    260px 102px 2px rgba(255,214,235,.9),
-    316px 28px 2px rgba(236,72,153,.86),
-    372px 82px 2px rgba(255,153,205,.94),
-    428px 16px 2px rgba(255,205,230,.92),
-    484px 64px 2px rgba(236,72,153,.88),
-    540px 108px 2px rgba(255,174,215,.94),
-    596px 36px 2px rgba(255,214,235,.9),
-    652px 88px 2px rgba(236,72,153,.86),
-    708px 20px 2px rgba(255,153,205,.94),
-    764px 70px 2px rgba(255,205,230,.92);
-  filter:
-    drop-shadow(0 0 3px rgba(255,105,180,.95))
-    drop-shadow(0 0 7px rgba(236,72,153,.62))
-    drop-shadow(0 2px 5px rgba(190,24,93,.42));
-}
-.card::after{
-  text-shadow:
-    24px 42px 2px rgba(255,190,224,.95),
-    78px 8px 2px rgba(236,72,153,.88),
-    134px 68px 2px rgba(255,153,205,.94),
-    190px 22px 2px rgba(255,214,235,.9),
-    246px 86px 2px rgba(236,72,153,.86),
-    302px 34px 2px rgba(255,174,215,.94),
-    358px 96px 2px rgba(255,205,230,.92),
-    414px 14px 2px rgba(236,72,153,.88),
-    470px 58px 2px rgba(255,153,205,.94),
-    526px 104px 2px rgba(255,214,235,.9),
-    582px 28px 2px rgba(236,72,153,.86),
-    638px 78px 2px rgba(255,174,215,.94),
-    694px 18px 2px rgba(255,205,230,.92),
-    750px 66px 2px rgba(236,72,153,.88);
-}
-.card:hover::before,.card:hover::after,
-.card:focus-within::before,.card:focus-within::after{
-  animation:sakura-petals-fall 3.25s linear infinite;
-}
-.card:hover::after,.card:focus-within::after{
-  animation-duration:3.9s;
-  animation-delay:-1.95s;
-}
-@keyframes sakura-petals-fall{
-  0%{transform:translate3d(-7px,-24px,0) rotate(-18deg) scale(.92);opacity:0}
-  8%{opacity:1}
-  28%{transform:translate3d(18px,112px,0) rotate(92deg) scale(1);opacity:1}
-  54%{transform:translate3d(-16px,238px,0) rotate(205deg) scale(.96);opacity:1}
-  78%{transform:translate3d(20px,365px,0) rotate(302deg) scale(1.02);opacity:.95}
-  100%{transform:translate3d(-10px,490px,0) rotate(390deg) scale(.94);opacity:0}
-}
 
+/* Sakura hover refinement: faster, denser petals, no artificial glow */
+.card::before,.card::after{
+  filter:none;
+}
+.card::after{filter:none}
 </style></head><body><header class="top"><div><div class="brand">Luyện thi </div><div class="tag">Học tốt hôm nay – Vững vàng nghiệp vụ ngày mai!</div></div><nav class="nav"><a class="active" href="index.html">▣ Thư viện đề thi</a><a href="quiz.html">▤ Luyện thi</a></nav></header><main><section class="hero"><div class="art">📚</div><div><div class="eyebrow">Hệ thống ôn luyện</div><h1>Thư viện đề thi</h1><p>Tổng hợp các bộ đề thi, giúp bạn ôn luyện hiệu quả</p><input id="search" class="search" placeholder="⌕  Tìm kiếm bộ đề thi... (ví dụ: tín dụng, nghiệp vụ, 2026)"></div></section><div class="filters"><button class="filter active" data-cat="all">▦ Tất cả</button><button class="filter" data-cat="Đề thi tổng hợp">▤ Đề thi tổng hợp</button><button class="filter" data-cat="Nghiệp vụ tín dụng">♧ Nghiệp vụ tín dụng</button><button class="filter" data-cat="Chuyên đề khác">★ Chuyên đề khác</button></div><div class="date-filters"><span class="date-label">Lọc ngày đăng:</span><label>Từ ngày <input id="dateFrom" type="date" aria-label="Từ ngày đăng"></label><label>Đến ngày <input id="dateTo" type="date" aria-label="Đến ngày đăng"></label><button id="clearDates" type="button">Xóa lọc ngày</button></div><div class="head"><div><h2>Danh sách bộ đề</h2><p>Chọn bộ đề bạn muốn ôn luyện</p></div><span id="count"></span></div><section id="cards" class="cards"><div class="empty">Đang tải thư viện đề thi…</div></section><div class="note">💡 Mỗi bộ đề có dữ liệu và tiến độ riêng. Khu vực quản trị dành cho người được cấp quyền.</div></main><footer>Học tập hôm nay – Thành công ngày mai　 ·　 <a href="admin.html">Quản trị hệ thống</a></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");let exams=[],cat="all";const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));function draw(){let q=document.getElementById("search").value.toLowerCase().trim(),from=document.getElementById("dateFrom").value,to=document.getElementById("dateTo").value,a=exams.filter(e=>{let day=e.created_at?new Date(e.created_at).toLocaleDateString("sv-SE"):"";return(cat==="all"||e.category===cat)&&[e.title,e.description,e.category,e.slug].join(" ").toLowerCase().includes(q)&&(!from||(day&&day>=from))&&(!to||(day&&day<=to))});document.getElementById("count").textContent=a.length+" bộ đề";document.getElementById("cards").innerHTML=a.length?a.map(e=>{let main=e.slug==="nhcsxh-2026-bo-de-chinh";return '<article class="card '+(main?'primary':'')+(e.is_pinned?' is-pinned':'')+'">'+(e.is_pinned?'<span class="pin-badge">📌 ĐÃ GHIM</span>':'')+'<div class="ctop" style="background-image:linear-gradient(90deg,rgba(3,58,42,.58),rgba(3,58,42,.08)),url(&quot;'+(e.cover_image||"https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1000&q=85")+'&quot;);background-position:center;background-size:cover"><div class="ico">'+(main?'☷':'🎁')+'</div><span class="status">'+(main?'🟢 Đang sử dụng':e.status==="important"?'⭐ Quan trọng':e.status==="active"?'🟢 Đang sử dụng':e.status==="published"?'🚀 Đã xuất bản':'📝 Bản nháp')+'</span></div><span class="posted-at">Đăng: '+(e.created_at?new Date(e.created_at).toLocaleDateString("vi-VN"):'Chưa rõ ngày')+'</span><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"Bộ câu hỏi luyện tập")+'</p><div class="meta">▥ '+Number(e.question_count||0)+' câu hỏi · '+esc(e.category||"Tổng hợp")+'</div><a class="open" href="'+(main?'quiz.html':'exam.html?slug='+encodeURIComponent(e.slug))+'">▶　Vào luyện thi</a></article>'}).join(""):'<div class="empty">Không tìm thấy bộ đề phù hợp.</div>'}async function load(){let {data,error}=await db.from("exams").select("id,slug,title,description,category,question_count,status,sort_order,created_at,cover_image,is_pinned").neq("status","draft").order("is_pinned",{ascending:false}).order("sort_order").order("created_at");if(error){document.getElementById("cards").innerHTML='<div class="empty">Không tải được thư viện đề thi. Hãy tải lại trang.</div>';console.error(error);return}exams=data||[];const setting=await db.from("site_settings").select("setting_value").eq("setting_key","homepage_cover_url").maybeSingle();if(!setting.error&&setting.data?.setting_value)document.querySelector(".hero").style.setProperty("--homepage-cover",'url("'+setting.data.setting_value+'")');draw()}document.getElementById("search").addEventListener("input",draw);document.getElementById("dateFrom").addEventListener("change",draw);document.getElementById("dateTo").addEventListener("change",draw);document.getElementById("clearDates").addEventListener("click",()=>{document.getElementById("dateFrom").value="";document.getElementById("dateTo").value="";draw()});document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelector(".filter.active")?.classList.remove("active");b.classList.add("active");cat=b.dataset.cat;draw()});load();
 </script></body></html>

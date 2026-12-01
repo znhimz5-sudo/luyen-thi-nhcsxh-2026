@@ -566,5 +566,85 @@ guard();
    if(data?.session?.user)await enter(data.session.user,db);
   }catch(err){show("Không khôi phục được phiên đăng nhập: "+(err.message||String(err)),true);}
  }).catch(err=>show("Không khởi tạo được xác thực: "+(err.message||String(err)),true));
+
+ // Independent import handlers: do not depend on the main admin script.
+ let importRows=[],importDb=null;
+ const el=id=>document.getElementById(id);
+ const status=(s,bad=false)=>{const n=el("importMsg");if(n){n.textContent=s;n.className=bad?"msg err":"msg";}};
+ const normalizeImport=input=>{
+  const a=Array.isArray(input)?input:input?.questions;
+  if(!Array.isArray(a)||!a.length)throw Error("JSON không có mảng câu hỏi.");
+  return a.map((q,i)=>{
+   const opts=Array.isArray(q.options)?q.options:["A","B","C","D"].map(k=>q.options?.[k]);
+   if(opts.length!==4||opts.some(x=>!String(x??"").trim()))throw Error("Câu "+(i+1)+" phải có đủ 4 phương án.");
+   let ans=q.correct_option??q.correct_answer??q.answer;
+   if(typeof ans==="string")ans=/^[A-D]$/i.test(ans.trim())?"ABCD".indexOf(ans.trim().toUpperCase()):Number(ans);
+   ans=Number(ans);
+   if(!Number.isInteger(ans)||ans<0||ans>3)throw Error("Câu "+(i+1)+" thiếu đáp án đúng (0=A, 1=B, 2=C, 3=D).");
+   const text=String(q.question_text??q.content??q.question??"").trim();
+   if(!text)throw Error("Câu "+(i+1)+" thiếu nội dung.");
+   return {question_number:Number(q.question_number)||i+1,topic:String(q.topic||""),question_text:text,options:opts.map(String),correct_option:ans,explanation:String(q.explanation||""),citation:String(q.citation||q.legal_reference||""),source_excerpt:String(q.source_excerpt||"")};
+  });
+ };
+ const previewImport=(rows,source)=>{
+  importRows=rows;
+  el("preview").classList.remove("hidden");
+  el("previewSummary").textContent="Đã đọc "+rows.length+" câu từ "+source+". Vui lòng kiểm tra nội dung trước khi lưu.";
+  el("previewErrors").textContent="";
+  el("previewRows").innerHTML=rows.map(q=>'<article class="item"><b>Câu '+q.question_number+'. '+safeText(q.question_text)+'</b><div>'+q.options.map((o,i)=>'<p>'+("ABCD"[i])+'. '+safeText(o)+(i===q.correct_option?' ✓ Đáp án đúng':'')+'</p>').join("")+'</div><p>Giải thích: '+safeText(q.explanation||"Chưa có")+'</p><p>Viện dẫn: '+safeText(q.citation||"Chưa có")+'</p></article>').join("");
+  el("confirmImport").disabled=!el("targetExam").value;
+  status("Bản xem trước chưa được lưu. Chọn bộ đề đích rồi xác nhận.");
+ };
+ const readJsonFallback=async file=>{
+  try{const raw=file?await file.text():el("json").value;const rows=normalizeImport(JSON.parse(raw));if(file)el("json").value=raw;previewImport(rows,file?.name||"JSON");}
+  catch(e){el("preview").classList.add("hidden");status("Không đọc được JSON: "+(e.message||e),true);}
+ };
+ el("parseJson").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();readJsonFallback(null);},true);
+ el("jsonFile").addEventListener("change",e=>{e.stopImmediatePropagation();if(e.target.files?.[0])readJsonFallback(e.target.files[0]);},true);
+ const parseDocxFallback=async file=>{
+  if(!window.JSZip)throw Error("Thư viện JSZip chưa tải được. Hãy tải lại trang hoặc kiểm tra kết nối.");
+  const zip=await JSZip.loadAsync(file),entry=zip.file("word/document.xml");if(!entry)throw Error("File DOCX không có word/document.xml.");
+  const xml=await entry.async("string"),doc=new DOMParser().parseFromString(xml,"application/xml");
+  if(doc.querySelector("parsererror"))throw Error("File Word bị lỗi cấu trúc.");
+  const paras=[...doc.getElementsByTagNameNS("*","p")].map(p=>{
+   const text=(p.textContent||"").replace(/\\s+/g," ").trim();let red=false;
+   for(const n of p.getElementsByTagNameNS("*","color")){const v=(n.getAttribute("w:val")||n.getAttribute("val")||"").replace("#","").toUpperCase();if(["FF0000","C00000","C0504D","RED"].includes(v)||(v.length===6&&parseInt(v.slice(0,2),16)>150&&parseInt(v.slice(2,4),16)<100&&parseInt(v.slice(4,6),16)<100)){red=true;break;}}
+   return {text,red};
+  }).filter(p=>p.text);
+  const split=paras.findIndex(p=>/^PHẦN\\s+II\\s*\\.\\s*ĐÁP\\s*ÁN/i.test(p.text)),part1=split<0?paras:paras.slice(0,split),part2=split<0?[]:paras.slice(split+1);
+  const keys=new Map(),details=new Map();let active=null;
+  for(const p of part2){const m=p.text.match(/^\\s*Câu\\s*(\\d+)\\s*[:.]\\s*Đáp\\s*án\\s*([A-D])\\b/i);if(m){active=+m[1];keys.set(active,"ABCD".indexOf(m[2].toUpperCase()));details.set(active,{explanation:"",citation:""});continue;}if(active!==null){const d=details.get(active),cm=p.text.match(/(?:Viện dẫn|Căn cứ)(?:\\s*[:：]\\s*|\\s+)(.*)$/i);if(cm){d.explanation+=(d.explanation?"\\n":"")+p.text.slice(0,cm.index).trim();d.citation+=(d.citation?"\\n":"")+cm[1].trim();}else d.explanation+=(d.explanation?"\\n":"")+p.text;}}
+  const blocks=[];let cur=null;
+  for(const p of part1){const m=p.text.match(/^\\s*(?:Câu|Cau)\\s*(\\d+)\\s*[.:)\\-]?\\s*(.*)$/i);if(m){if(cur)blocks.push(cur);cur={n:+m[1],q:[],o:["","","",""],red:[false,false,false,false],ex:"",ci:"",started:false};if(m[2])cur.q.push(m[2]);continue;}if(cur)cur.q.push(p);}
+  if(cur)blocks.push(cur);
+  if(!blocks.length)throw Error("Không tìm thấy câu hỏi bắt đầu bằng “Câu 1.” trong file Word.");
+  const rows=blocks.map(b=>{let q=[];for(const p0 of b.q){const p=typeof p0==="string"?{text:p0,red:false}:p0;const m=p.text.match(/^\\s*([A-D])\\s*[.):-]\\s*(.*)$/i);if(m){const x="ABCD".indexOf(m[1].toUpperCase());b.o[x]=m[2].trim();b.red[x]=p.red;b.started=true;}else if(!b.started)q.push(p.text);else if(/^\\s*(giải thích|phân tích)\\s*[:：-]/i.test(p.text))b.ex+=p.text.replace(/^\\s*(giải thích|phân tích)\\s*[:：-]?\\s*/i,"");else if(/^\\s*(viện dẫn|căn cứ)\\s*[:：-]/i.test(p.text))b.ci+=p.text.replace(/^\\s*(viện dẫn|căn cứ)\\s*[:：-]?\\s*/i,"");}
+   if(b.o.some(x=>!x))throw Error("Câu "+b.n+" chưa nhận diện đủ phương án A–D.");
+   const red=b.red.map((v,i)=>v?i:-1).filter(i=>i>=0),key=keys.get(b.n),d=details.get(b.n)||{};
+   const ans=key!==undefined?key:(red.length===1?red[0]:-1);if(ans<0)throw Error("Câu "+b.n+" không xác định được đáp án. Cần tô đỏ đúng một phương án hoặc có đáp án ở Phần II.");
+   if(!q.length)throw Error("Câu "+b.n+" thiếu nội dung.");
+   return {question_number:b.n,topic:"",question_text:q.join("\\n"),options:b.o,correct_option:ans,explanation:b.ex||d.explanation||"",citation:b.ci||d.citation||"",source_excerpt:""};
+  });
+  previewImport(normalizeImport(rows),file.name);
+ };
+ el("parseDocx").addEventListener("click",async e=>{e.preventDefault();e.stopImmediatePropagation();try{const f=el("docxFile").files?.[0];if(!f)throw Error("Hãy chọn file Word .docx.");await parseDocxFallback(f);}catch(err){el("preview").classList.add("hidden");status("Không đọc được Word: "+(err.message||err),true);}},true);
+ el("targetExam").addEventListener("change",()=>{el("confirmImport").disabled=!importRows.length||!el("targetExam").value;},true);
+ el("cancelPreview").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();importRows=[];el("preview").classList.add("hidden");status("Đã hủy bản xem trước.");},true);
+ el("confirmImport").addEventListener("click",async e=>{
+  e.preventDefault();e.stopImmediatePropagation();
+  try{
+   const examId=el("targetExam").value;if(!examId)throw Error("Hãy chọn bộ đề đích.");if(!importRows.length)throw Error("Chưa có câu hỏi để lưu.");
+   if(!confirm("Xác nhận lưu "+importRows.length+" câu hỏi vào bộ đề đã chọn?"))return;
+   e.target.disabled=true;e.target.textContent="Đang lưu…";
+   const db=await dbPromise;const {data:userData,error:userError}=await db.auth.getUser();if(userError)throw userError;if(!userData?.user)throw Error("Phiên đăng nhập hết hạn. Hãy đăng nhập lại.");
+   const {data:existing,error:readError}=await db.from("questions").select("question_number").eq("exam_id",examId).limit(1);if(readError)throw readError;if(existing?.length)throw Error("Bộ đề đích đã có câu hỏi. Để tránh nhập trùng, hệ thống dừng lại và không ghi dữ liệu.");
+   const rows=importRows.map(q=>({...q,exam_id:examId}));
+   const {error}=await db.from("questions").insert(rows);if(error)throw error;
+   const {error:updateError}=await db.from("exams").update({question_count:rows.length,updated_at:new Date().toISOString()}).eq("id",examId);if(updateError)throw updateError;
+   importRows=[];el("preview").classList.add("hidden");el("json").value="";el("docxFile").value="";el("jsonFile").value="";status("Đã nhập thành công "+rows.length+" câu hỏi.");if(typeof loadAdminLists==="function")await loadAdminLists(db);if(typeof window.refresh==="function")await window.refresh();
+  }catch(err){status("Không lưu được bộ đề: "+(err.message||err),true);}
+  finally{e.target.disabled=!importRows.length||!el("targetExam").value;e.target.textContent="Xác nhận và lưu bộ đề";}
+ },true);
+
 })();
 </script></body></html>

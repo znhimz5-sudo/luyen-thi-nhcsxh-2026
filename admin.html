@@ -41,7 +41,8 @@ function parseWordXml(xml){
    let t=[...r.getElementsByTagNameNS("*","t")].map(n=>n.textContent).join("");
    if(r.getElementsByTagNameNS("*","tab").length)t+=" ";
    const color=r.getElementsByTagNameNS("*","color")[0];
-   const val=(color?.getAttribute("val")||"").replace("#","").toUpperCase();
+   const wordNs="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+   const val=(color?.getAttributeNS(wordNs,"val")||color?.getAttribute("w:val")||color?.getAttribute("val")||"").replace("#","").toUpperCase();
    if(val&&val!=="AUTO"&&(/^(FF0000|C00000|C0504D|E60000|RED)$/.test(val)||(/^([A-F0-9]{6})$/.test(val)&&parseInt(val.slice(0,2),16)>parseInt(val.slice(1,2),16)*1.5&&parseInt(val.slice(0,2),16)>150&&parseInt(val.slice(2,4),16)<100&&parseInt(val.slice(4,6),16)<100)))red=true;
    text+=t;
   }

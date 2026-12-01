@@ -253,16 +253,16 @@ footer a{color:#f9a8d4}
  opacity:0;
  filter:drop-shadow(0 2px 5px rgba(236,72,153,.42));
  text-shadow:
-  58px 36px 0 #ffb6d9,
-  126px 8px 0 #ff8fc5,
-  198px 62px 0 #ffd0e6,
-  274px 20px 0 #f472b6,
-  348px 78px 0 #ffafd4,
-  424px 12px 0 #f9a8d4,
-  500px 54px 0 #ffd0e6,
-  578px 22px 0 #f472b6,
-  654px 70px 0 #ffb6d9,
-  730px 14px 0 #ff8fc5;
+  58px 36px 2px $3,
+  126px 8px 2px $3,
+  198px 62px 2px $3,
+  274px 20px 2px $3,
+  348px 78px 2px $3,
+  424px 12px 2px $3,
+  500px 54px 2px $3,
+  578px 22px 2px $3,
+  654px 70px 2px $3,
+  730px 14px 2px $3;
 }
 .card::after{
  left:12%;
@@ -270,32 +270,34 @@ footer a{color:#f9a8d4}
  font-size:13px;
  filter:drop-shadow(0 2px 4px rgba(236,72,153,.35));
  text-shadow:
-  34px 22px 0 #ffd0e6,
-  108px 72px 0 #f472b6,
-  184px 12px 0 #ffb6d9,
-  258px 58px 0 #ff8fc5,
-  334px 18px 0 #ffd0e6,
-  410px 76px 0 #f9a8d4,
-  486px 28px 0 #ffafd4,
-  562px 66px 0 #f472b6,
-  638px 10px 0 #ffd0e6,
-  714px 52px 0 #ff9acb;
+  34px 22px 2px $3,
+  108px 72px 2px $3,
+  184px 12px 2px $3,
+  258px 58px 2px $3,
+  334px 18px 2px $3,
+  410px 76px 2px $3,
+  486px 28px 2px $3,
+  562px 66px 2px $3,
+  638px 10px 2px $3,
+  714px 52px 2px $3;
 }
 .card:hover::before,.card:hover::after,
 .card:focus-within::before,.card:focus-within::after{
  opacity:1;
- animation:sakura-petals-fall 4.2s linear infinite;
+ animation:sakura-petals-fall 6.4s ease-in infinite;
 }
 .card:hover::after,.card:focus-within::after{
- animation-duration:5.4s;
- animation-delay:-2.7s;
+ animation-duration:7.6s;
+ animation-delay:-3.8s;
 }
 @keyframes sakura-petals-fall{
- 0%{transform:translate3d(0,-12px,0) rotate(0deg)}
- 25%{transform:translate3d(16px,100px,0) rotate(90deg)}
- 50%{transform:translate3d(-10px,210px,0) rotate(190deg)}
- 75%{transform:translate3d(20px,320px,0) rotate(275deg)}
- 100%{transform:translate3d(-8px,440px,0) rotate(360deg)}
+ 0%{transform:translate3d(-5px,-18px,0) rotate(-12deg) scale(.92);opacity:0}
+ 10%{opacity:1}
+ 28%{transform:translate3d(14px,105px,0) rotate(78deg) scale(1)}
+ 52%{transform:translate3d(-12px,225px,0) rotate(188deg) scale(.96)}
+ 76%{transform:translate3d(18px,345px,0) rotate(285deg) scale(1.03)}
+ 92%{opacity:.9}
+ 100%{transform:translate3d(-8px,470px,0) rotate(380deg) scale(.94);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
  .card:hover::before,.card:hover::after,.card:focus-within::before,.card:focus-within::after{

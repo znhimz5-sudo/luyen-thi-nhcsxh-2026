@@ -507,6 +507,31 @@ guard();
   if(typeof window.refresh==="function")try{await window.refresh();}catch(e){console.error("Main refresh failed",e);}
  }
  document.addEventListener("submit",async function(e){
+  if(!e.target||e.target.id!=="examForm")return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const form=e.target,button=form.querySelector('button[type="submit"],button:not([type])');
+  const title=document.getElementById("title").value.trim();
+  let slug=document.getElementById("slug").value.trim().toLowerCase();
+  slug=slug.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"");
+  const status=document.getElementById("status").value;
+  if(!title||!slug){alert("Vui lòng nhập tên bộ đề và mã định danh (slug).");return;}
+  if(button){button.disabled=true;button.textContent="Đang tạo bộ đề…";}
+  try{
+   const db=await dbPromise;
+   const {data:auth,error:authError}=await db.auth.getUser();
+   if(authError)throw authError;
+   if(!auth?.user)throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+   const row={title,slug,category:document.getElementById("category").value,status,description:document.getElementById("description").value.trim(),source_notes:document.getElementById("source").value.trim(),created_by:auth.user.id};
+   const {data,error}=await db.from("exams").insert(row).select("*").single();
+   if(error)throw error;
+   form.reset();
+   await loadAdminLists(db);
+   if(typeof window.refresh==="function")try{await window.refresh();}catch(_){}
+   alert('Đã tạo bộ đề "'+title+'" thành công.');
+  }catch(err){alert("Không tạo được bộ đề: "+(err?.message||String(err)));}
+  finally{if(button){button.disabled=false;button.textContent="Tạo bộ đề";}}
+ },true);
+ document.addEventListener("submit",async function(e){
   if(!e.target||e.target.id!=="loginForm")return;
   e.preventDefault();e.stopImmediatePropagation();
   const button=e.target.querySelector('button[type="submit"],button:not([type])');

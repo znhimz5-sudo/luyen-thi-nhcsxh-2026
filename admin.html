@@ -33,23 +33,24 @@ function showPreview(rows,source){
 }
 function parseWordXml(xml){
  const doc=new DOMParser().parseFromString(xml,"application/xml");
- if(doc.querySelector("parsererror"))throw Error("Không đọc được cấu trúc DOCX.");
+ if(doc.getElementsByTagName("parsererror").length)throw Error("Không đọc được cấu trúc DOCX.");
  const pars=[...doc.getElementsByTagNameNS("*","p")],out=[];
+ const wordNs="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
  for(const p of pars){
-  const runs=[...p.getElementsByTagNameNS("*","r")];let text="",red=false;
+  // Read the complete paragraph text directly. Word often splits a sentence into
+  // dozens of runs, and some DOCX producers use wrappers beyond ordinary w:r.
+  let text=(p.textContent||"").replace(/\\s+/g," ").trim();
+  if(!text)continue;
+  let red=false;
+  const runs=[...p.getElementsByTagNameNS("*","r")];
   for(const r of runs){
-   let t=[...r.getElementsByTagNameNS("*","t")].map(n=>n.textContent).join("");
-   if(r.getElementsByTagNameNS("*","tab").length)t+=" ";
    const color=r.getElementsByTagNameNS("*","color")[0];
-   const wordNs="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
    const val=(color?.getAttributeNS(wordNs,"val")||color?.getAttribute("w:val")||color?.getAttribute("val")||"").replace("#","").toUpperCase();
-   if(val&&val!=="AUTO"&&(/^(FF0000|C00000|C0504D|E60000|RED)$/.test(val)||(/^([A-F0-9]{6})$/.test(val)&&parseInt(val.slice(0,2),16)>parseInt(val.slice(1,2),16)*1.5&&parseInt(val.slice(0,2),16)>150&&parseInt(val.slice(2,4),16)<100&&parseInt(val.slice(4,6),16)<100)))red=true;
-   text+=t;
+   if(val&&(/^(FF0000|C00000|C0504D|E60000|RED)$/.test(val)||(/^([A-F0-9]{6})$/.test(val)&&parseInt(val.slice(0,2),16)>150&&parseInt(val.slice(2,4),16)<100&&parseInt(val.slice(4,6),16)<100)))red=true;
   }
-  if(!text.trim())text=(p.textContent||"").replace(/\\s+/g," ");
   const styleNode=p.getElementsByTagNameNS("*","pStyle")[0];
-  const style=styleNode?(styleNode.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main","val")||styleNode.getAttribute("w:val")||styleNode.getAttribute("val")||""):"";
-  if(text.trim())out.push({text:text.trim(),red,style});
+  const style=styleNode?(styleNode.getAttributeNS(wordNs,"val")||styleNode.getAttribute("w:val")||styleNode.getAttribute("val")||""):"";
+  out.push({text,red,style});
  }
  return out;
 }

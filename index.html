@@ -130,6 +130,117 @@ footer a{color:#6ee7b7}
 @keyframes heroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
+
+/* ===== SAKURA NIGHT — homepage theme ===== */
+:root{
+ --g:#ec4899;--d:#be185d;--p:#26142e;--ink:#fff2fb;--muted:#c3aabd;
+ --line:rgba(244,174,218,.18);color-scheme:dark
+}
+html{scroll-behavior:smooth}
+body{
+ color:var(--ink);
+ background:
+  radial-gradient(ellipse at 8% 7%,rgba(190,24,93,.22),transparent 34%),
+  radial-gradient(ellipse at 92% 20%,rgba(124,58,237,.18),transparent 36%),
+  radial-gradient(ellipse at 50% 100%,rgba(236,72,153,.08),transparent 42%),
+  #100b19;
+}
+.top{
+ position:sticky;top:0;z-index:30;
+ background:rgba(17,10,25,.84);
+ border-bottom:1px solid rgba(244,174,218,.16);
+ backdrop-filter:blur(20px);
+ box-shadow:0 10px 36px rgba(0,0,0,.3);
+}
+.brand{letter-spacing:-.04em;text-shadow:0 0 25px rgba(244,114,182,.35)}
+.tag{color:#d7b8ce}
+.nav a{background:rgba(255,255,255,.055);border:1px solid rgba(244,174,218,.12)}
+.nav a:hover{background:rgba(236,72,153,.16);border-color:rgba(244,114,182,.42);color:#ffe4f2}
+.nav a.active{
+ color:#fff;background:linear-gradient(120deg,#ec4899,#a855f7);
+ border-color:transparent;box-shadow:0 7px 25px rgba(219,39,119,.28)
+}
+.hero{
+ background:linear-gradient(112deg,rgba(27,10,31,.96),rgba(64,19,55,.88) 54%,rgba(29,20,55,.9));
+ border:1px solid rgba(244,174,218,.22);
+ box-shadow:0 24px 70px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.09);
+}
+.hero::before{
+ background:
+  linear-gradient(90deg,rgba(24,9,29,.94) 0%,rgba(49,15,48,.82) 48%,rgba(26,17,48,.48) 100%),
+  url("https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1800&q=85") center 46%/cover no-repeat;
+ animation:sakuraDrift 24s ease-in-out infinite alternate;
+}
+.hero::after{
+ border-color:rgba(249,168,212,.23);
+ box-shadow:0 0 0 32px rgba(249,168,212,.055),0 0 0 68px rgba(196,132,252,.035);
+}
+.art{
+ background:
+  linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.025)),
+  url("https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=500&q=85") center/cover;
+ border:1px solid rgba(255,211,235,.42);
+ box-shadow:inset 0 1px rgba(255,255,255,.35),0 18px 48px rgba(0,0,0,.42),0 0 34px rgba(236,72,153,.16);
+}
+.eyebrow{color:#f9a8d4}
+.hero h1{color:#fff7fc;text-shadow:0 4px 28px rgba(0,0,0,.5)}
+.hero h1::first-letter{color:#fff}
+.hero p{color:#e9cadd}
+.search{
+ color:#fff2fb;background:rgba(23,12,31,.88);
+ border:1px solid rgba(244,174,218,.25);
+ box-shadow:inset 0 1px rgba(255,255,255,.045)
+}
+.search::placeholder{color:#b99ab3}
+.search:hover{border-color:rgba(244,114,182,.58)}
+.search:focus{background:#211128;border-color:#f472b6;box-shadow:0 0 0 4px rgba(236,72,153,.15),0 8px 30px rgba(0,0,0,.24)}
+.filter{
+ color:#ecd9e8;background:rgba(35,19,43,.88);
+ border-color:rgba(244,174,218,.2);box-shadow:0 5px 18px rgba(0,0,0,.16)
+}
+.filter:hover{color:#ffe4f2;background:rgba(105,35,82,.5);border-color:rgba(244,114,182,.5);box-shadow:0 8px 24px rgba(0,0,0,.26)}
+.filter.active{color:white;background:linear-gradient(120deg,#ec4899,#be185d);border-color:transparent;box-shadow:0 7px 22px rgba(219,39,119,.24)}
+.date-filters{color:#cdb6c9;background:rgba(29,16,37,.9);border-color:var(--line);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.date-label,.head h2{color:#fff2fb}
+.date-filters input{color:#fff2fb;background:#170d20;border-color:rgba(244,174,218,.23)}
+.date-filters input:focus{outline:2px solid rgba(244,114,182,.24);border-color:#f472b6}
+.date-filters button{color:#f9a8d4;background:rgba(236,72,153,.14);border:1px solid rgba(244,114,182,.2)}
+.date-filters button:hover{background:rgba(236,72,153,.25)}
+.head p{color:#bda6bb}
+#count{color:#f9a8d4}
+.card{
+ color:var(--ink);
+ background:linear-gradient(155deg,rgba(43,24,51,.98),rgba(23,14,31,.99));
+ border:1px solid rgba(244,174,218,.18);
+ box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04)
+}
+.card:hover{transform:translateY(-8px);border-color:rgba(244,114,182,.58);box-shadow:0 24px 48px rgba(0,0,0,.4),0 0 34px rgba(236,72,153,.12)}
+.card.primary{border:1px solid rgba(244,114,182,.55);box-shadow:0 12px 36px rgba(219,39,119,.1),inset 0 0 28px rgba(236,72,153,.035)}
+.card.primary:hover{border-color:#f9a8d4;box-shadow:0 25px 54px rgba(0,0,0,.44),0 0 38px rgba(236,72,153,.16)}
+.card h3{color:#fff4fb}
+.card p,.card .meta{color:#c4aec0}
+.card .meta{border-color:rgba(244,174,218,.14)}
+.card .ctop{
+ background-image:linear-gradient(90deg,rgba(42,12,42,.72),rgba(31,15,48,.24)),url("https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=900&q=80")!important;
+}
+.card.primary .ctop{
+ background-image:linear-gradient(90deg,rgba(54,14,49,.72),rgba(34,18,53,.22)),url("https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=85")!important;
+}
+.card .ico{color:#f9a8d4;background:rgba(39,15,43,.9);border:1px solid rgba(255,255,255,.15);box-shadow:0 6px 20px rgba(0,0,0,.32)}
+.card:hover .ico{color:#fff;background:#8b285e}
+.card .status{color:#ffd5e9;background:rgba(37,15,38,.93);border:1px solid rgba(244,174,218,.24)}
+.posted-at{color:#f5c6df;background:rgba(20,10,27,.9);border:1px solid rgba(244,174,218,.18)}
+.open{color:white;background:linear-gradient(110deg,#db2777,#a855f7);box-shadow:0 5px 18px rgba(219,39,119,.18)}
+.open:hover{box-shadow:0 10px 28px rgba(219,39,119,.32);filter:brightness(1.1)}
+.empty{color:#c8b2c5;background:rgba(29,16,37,.92);border:1px dashed rgba(244,174,218,.25)}
+.note{color:#f3cde1;background:linear-gradient(110deg,rgba(113,32,82,.34),rgba(64,30,83,.42));border:1px solid rgba(244,174,218,.17)}
+footer{color:#c6aabd;background:#0b0711;border-top:1px solid rgba(244,174,218,.14)}
+footer a{color:#f9a8d4}
+.nav a:focus-visible,.filter:focus-visible,.open:focus-visible{outline:3px solid #f9a8d4;outline-offset:4px}
+@keyframes sakuraDrift{from{background-position:46% 45%}to{background-position:54% 53%}}
+@media(prefers-reduced-motion:no-preference){.hero{animation:heroIn .75s cubic-bezier(.2,.8,.2,1) both}}
+@media(max-width:560px){.top{background:rgba(17,10,25,.94)}.hero{border-radius:20px}.card{border-radius:17px}}
+
 </style></head><body><header class="top"><div><div class="brand">Luyện thi </div><div class="tag">Học tốt hôm nay – Vững vàng nghiệp vụ ngày mai!</div></div><nav class="nav"><a class="active" href="index.html">▣ Thư viện đề thi</a><a href="quiz.html">▤ Luyện thi</a></nav></header><main><section class="hero"><div class="art">📚</div><div><div class="eyebrow">Hệ thống ôn luyện</div><h1>Thư viện đề thi</h1><p>Tổng hợp các bộ đề thi, giúp bạn ôn luyện hiệu quả</p><input id="search" class="search" placeholder="⌕  Tìm kiếm bộ đề thi... (ví dụ: tín dụng, nghiệp vụ, 2026)"></div></section><div class="filters"><button class="filter active" data-cat="all">▦ Tất cả</button><button class="filter" data-cat="Đề thi tổng hợp">▤ Đề thi tổng hợp</button><button class="filter" data-cat="Nghiệp vụ tín dụng">♧ Nghiệp vụ tín dụng</button><button class="filter" data-cat="Chuyên đề khác">★ Chuyên đề khác</button></div><div class="date-filters"><span class="date-label">Lọc ngày đăng:</span><label>Từ ngày <input id="dateFrom" type="date" aria-label="Từ ngày đăng"></label><label>Đến ngày <input id="dateTo" type="date" aria-label="Đến ngày đăng"></label><button id="clearDates" type="button">Xóa lọc ngày</button></div><div class="head"><div><h2>Danh sách bộ đề</h2><p>Chọn bộ đề bạn muốn ôn luyện</p></div><span id="count"></span></div><section id="cards" class="cards"><div class="empty">Đang tải thư viện đề thi…</div></section><div class="note">💡 Mỗi bộ đề có dữ liệu và tiến độ riêng. Khu vực quản trị dành cho người được cấp quyền.</div></main><footer>Học tập hôm nay – Thành công ngày mai　 ·　 <a href="admin.html">Quản trị hệ thống</a></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");let exams=[],cat="all";const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));function draw(){let q=document.getElementById("search").value.toLowerCase().trim(),from=document.getElementById("dateFrom").value,to=document.getElementById("dateTo").value,a=exams.filter(e=>{let day=e.created_at?new Date(e.created_at).toLocaleDateString("sv-SE"):"";return(cat==="all"||e.category===cat)&&[e.title,e.description,e.category,e.slug].join(" ").toLowerCase().includes(q)&&(!from||(day&&day>=from))&&(!to||(day&&day<=to))});document.getElementById("count").textContent=a.length+" bộ đề";document.getElementById("cards").innerHTML=a.length?a.map(e=>{let main=e.slug==="nhcsxh-2026-bo-de-chinh";return '<article class="card '+(main?'primary':'')+'"><div class="ctop" style="background-image:linear-gradient(90deg,rgba(3,58,42,.58),rgba(3,58,42,.08)),url(&quot;'+esc(e.cover_image||"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80")+'&quot;);background-position:center;background-size:cover"><div class="ico">'+(main?'☷':'🎁')+'</div><span class="status">'+(main?'🟢 Đang sử dụng':e.status==="important"?'⭐ Quan trọng':e.status==="active"?'🟢 Đang sử dụng':e.status==="published"?'🚀 Đã xuất bản':'📝 Bản nháp')+'</span></div><span class="posted-at">Đăng: '+(e.created_at?new Date(e.created_at).toLocaleDateString("vi-VN"):'Chưa rõ ngày')+'</span><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"Bộ câu hỏi luyện tập")+'</p><div class="meta">▥ '+Number(e.question_count||0)+' câu hỏi · '+esc(e.category||"Tổng hợp")+'</div><a class="open" href="'+(main?'quiz.html':'exam.html?slug='+encodeURIComponent(e.slug))+'">▶　Vào luyện thi</a></article>'}).join(""):'<div class="empty">Không tìm thấy bộ đề phù hợp.</div>'}async function load(){let {data,error}=await db.from("exams").select("id,slug,title,description,category,question_count,status,sort_order,created_at,cover_image").neq("status","draft").order("sort_order").order("created_at");if(error){document.getElementById("cards").innerHTML='<div class="empty">Không tải được thư viện đề thi. Hãy tải lại trang.</div>';console.error(error);return}exams=data||[];draw()}document.getElementById("search").addEventListener("input",draw);document.getElementById("dateFrom").addEventListener("change",draw);document.getElementById("dateTo").addEventListener("change",draw);document.getElementById("clearDates").addEventListener("click",()=>{document.getElementById("dateFrom").value="";document.getElementById("dateTo").value="";draw()});document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelector(".filter.active")?.classList.remove("active");b.classList.add("active");cat=b.dataset.cat;draw()});load();
 </script></body></html>

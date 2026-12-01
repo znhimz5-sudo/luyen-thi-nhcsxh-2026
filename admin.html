@@ -25,7 +25,7 @@ function showPreview(rows,source){
  stagedQuestions=rows;stagedSource=source;
  const bad=rows.filter(q=>!q.explanation||!q.citation);
  $("preview").classList.remove("hidden");
- $("previewSummary").textContent="Đã nhận diện "+rows.length+" câu từ "+source+". "+(bad.length?bad.length+" câu thiếu giải thích hoặc viện dẫn (cần kiểm tra nội dung).":"Các câu đều có giải thích và viện dẫn.");
+ $("previewSummary").textContent="Đã nhận diện "+rows.length+" câu từ "+source+". "+(bad.length?bad.length+" câu thiếu giải thích hoặc viện dẫn (cần kiểm tra nội dung).":"Các câu đều có giải thích và viện dẫn.")+(wordImportWarnings.length?" Cảnh báo đáp án: "+wordImportWarnings.join(" | "):"");
  $("previewErrors").innerHTML=bad.length?'<div class="msg err">Cần kiểm tra '+bad.length+' câu thiếu giải thích hoặc viện dẫn. Bạn vẫn có thể đăng nếu tài liệu gốc không có các phần này.</div>':"";
  $("previewRows").innerHTML=rows.map(q=>'<article style="padding:12px 0;border-bottom:1px solid #e6eee9"><b>Câu '+q.question_number+'. '+escHtml(q.question_text)+'</b><div style="margin:8px 0">'+q.options.map((o,i)=>'<div style="padding:3px 8px;'+(i===q.correct_option?'color:#d12b2b;font-weight:700;background:#fff3f2;border-radius:5px':'')+'">'+ "ABCD"[i]+'. '+escHtml(o)+(i===q.correct_option?'　✓ Đáp án đúng':'')+'</div>').join("")+'</div><div class="muted">Giải thích: '+escHtml(q.explanation||"Chưa có")+'<br>Viện dẫn: '+escHtml(q.citation||"Chưa có")+'</div></article>').join("");
  $("confirmImport").disabled=!$("targetExam").value||!rows.length;
@@ -53,13 +53,20 @@ function parseWordXml(xml){
  }
  return out;
 }
+let wordImportWarnings=[];
 function wordToQuestions(paragraphs){
+ const splitAt=paragraphs.findIndex(p=>/^\\s*PHẦN\\s+II\\s*\\.\\s*ĐÁP\\s*ÁN/i.test(p.text));
+ const partI=splitAt<0?paragraphs:paragraphs.slice(0,splitAt);
+ const partII=splitAt<0?[]:paragraphs.slice(splitAt+1);
+ const answerKey=new Map();
+ for(const p of partII){
+  const m=p.text.match(/^\\s*Câu\\s*(\\d+)\\s*[:.]\\s*Đáp\\s*án\\s*([A-D])\\b/i);
+  if(m)answerKey.set(Number(m[1]),"ABCD".indexOf(m[2].toUpperCase()));
+ }
  const blocks=[];let cur=null;
- for(const p of paragraphs){
-  if(/^\s*PHẦN\s+II\s*\.\s*ĐÁP\s*ÁN/i.test(p.text))break;
-  if(/^\s*(?:Câu|Cau)\s*\d+\s*[:.]\s*đáp\s*án\b/i.test(p.text))break;
-  const m=p.text.match(/^\s*(?:Câu|Cau)\s*(\d+)\s*[.:)\-]?\s*(.*)$/i);
-  if(m&&!/^\s*(?:đáp án|đáp an)\b/i.test(m[2]||"")){
+ for(const p of partI){
+  const m=p.text.match(/^\\s*(?:Câu|Cau)\\s*(\\d+)\\s*[.:)\\-]?\\s*(.*)$/i);
+  if(m&&!/^\\s*(?:đáp án|đáp an)\\b/i.test(m[2]||"")){
    if(cur)blocks.push(cur);
    cur={number:Number(m[1]),parts:[],options:["","","",""],reds:[false,false,false,false],explanation:[],citation:[],topic:""};
    if(m[2])cur.parts.push({text:m[2],red:p.red});
@@ -69,24 +76,36 @@ function wordToQuestions(paragraphs){
  }
  if(cur)blocks.push(cur);
  if(!blocks.length)throw Error("Không tìm thấy câu hỏi. Hãy kiểm tra file Word có phần câu hỏi bắt đầu bằng “Câu 1.” hay không.");
- return blocks.map(b=>{
+ wordImportWarnings=[];
+ const rows=blocks.map(b=>{
   let question=[],seenOption=false;
   for(const p of b.parts){
    const s=p.text;
-   const om=s.match(/^\s*([A-Da-d])\s*[.\):\-]\s*(.*)$/i);
+   const om=s.match(/^\\s*([A-Da-d])\\s*[.\\):\\-]\\s*(.*)$/i);
    if(om){const idx="ABCD".indexOf(om[1].toUpperCase());b.options[idx]=om[2].trim();b.reds[idx]=p.red;seenOption=true;continue}
-   if(seenOption&&/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]/i.test(s)){b.explanation.push(s.replace(/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]?\s*/i,""));continue}
-   if(seenOption&&/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]/i.test(s)){b.citation.push(s.replace(/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]?\s*/i,""));continue}
+   if(seenOption&&/^\\s*(giải thích|giải đáp|phân tích)\\s*[:：-]/i.test(s)){b.explanation.push(s.replace(/^\\s*(giải thích|giải đáp|phân tích)\\s*[:：-]?\\s*/i,""));continue}
+   if(seenOption&&/^\\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\\s*[:：-]/i.test(s)){b.citation.push(s.replace(/^\\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\\s*[:：-]?\\s*/i,""));continue}
    if(!seenOption)question.push(s);
    else if(b.explanation.length)b.explanation.push(s);
    else if(b.citation.length)b.citation.push(s);
   }
   if(b.options.some(x=>!x))throw Error("Câu "+b.number+" chưa nhận diện đủ 4 phương án A–D. Kiểm tra cách xuống dòng và ký hiệu phương án trong Word.");
-  const red=b.reds.map((v,i)=>v?i:-1).filter(i=>i>=0);
-  if(red.length!==1)throw Error("Câu "+b.number+" có "+red.length+" phương án màu đỏ; cần đúng một phương án màu đỏ.");
   if(!question.length)throw Error("Câu "+b.number+" thiếu nội dung câu hỏi.");
-  return {question_number:b.number,topic:b.topic,question_text:question.join("\n"),options:b.options,correct_option:red[0],explanation:b.explanation.join("\n").trim(),citation:b.citation.join("\n").trim(),source_excerpt:""};
+  const red=b.reds.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  const key=answerKey.get(b.number);
+  let answer;
+  if(key!==undefined){
+   answer=key;
+   if(red.length!==1||red[0]!==key){
+    wordImportWarnings.push("Câu "+b.number+": Phần I "+(red.length===1?"đánh dấu "+ "ABCD"[red[0]]:"không có đúng một phương án đỏ")+"; Phần II ghi đáp án "+"ABCD"[key]+". Hệ thống dùng đáp án Phần II.");
+   }
+  }else if(red.length===1){answer=red[0];}
+  else{throw Error("Câu "+b.number+" không có đáp án trong Phần II và không có đúng một phương án màu đỏ.");}
+  return {question_number:b.number,topic:b.topic,question_text:question.join("\\n"),options:b.options,correct_option:answer,explanation:b.explanation.join("\\n").trim(),citation:b.citation.join("\\n").trim(),source_excerpt:""};
  });
+ const missing=blocks.filter(b=>!answerKey.has(b.number)).map(b=>b.number);
+ if(missing.length)wordImportWarnings.push("Không tìm thấy đáp án Phần II cho các câu: "+missing.join(", ")+". Các câu này được lấy theo màu đỏ ở Phần I.");
+ return rows;
 }
 $("parseDocx").onclick=async()=>{
  try{

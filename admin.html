@@ -22,6 +22,7 @@ function normalizeRows(input){
  });
 }
 function showPreview(rows,source){
+ if(source==="JSON"||/\\.json$/i.test(source))wordImportWarnings=[];
  stagedQuestions=rows;stagedSource=source;
  const bad=rows.filter(q=>!q.explanation||!q.citation);
  $("preview").classList.remove("hidden");
@@ -58,10 +59,11 @@ function wordToQuestions(paragraphs){
  const splitAt=paragraphs.findIndex(p=>/^\\s*PHẦN\\s+II\\s*\\.\\s*ĐÁP\\s*ÁN/i.test(p.text));
  const partI=splitAt<0?paragraphs:paragraphs.slice(0,splitAt);
  const partII=splitAt<0?[]:paragraphs.slice(splitAt+1);
- const answerKey=new Map();
+ const answerKey=new Map(),answerDetails=new Map();let activeNo=null;
  for(const p of partII){
   const m=p.text.match(/^\\s*Câu\\s*(\\d+)\\s*[:.]\\s*Đáp\\s*án\\s*([A-D])\\b/i);
-  if(m)answerKey.set(Number(m[1]),"ABCD".indexOf(m[2].toUpperCase()));
+  if(m){activeNo=Number(m[1]);answerKey.set(activeNo,"ABCD".indexOf(m[2].toUpperCase()));answerDetails.set(activeNo,{explanation:"",citation:""});const tail=p.text.replace(/^\\s*Câu\\s*\\d+\\s*[:.]\\s*Đáp\\s*án\\s*[A-D]\\s*[.：:]?\\s*/i,"");if(tail)answerDetails.get(activeNo).explanation=tail;continue;}
+  if(activeNo!==null&&!/^\\s*\\d+\\./.test(p.text)){const d=answerDetails.get(activeNo);if(d){const cm=p.text.match(/(?:Viện dẫn|Căn cứ)\\s*[:：]\\s*(.*)$/i);if(cm){const before=p.text.slice(0,cm.index).trim();if(before)d.explanation+=(d.explanation?"\\n":"")+before;d.citation+=(d.citation?"\\n":"")+cm[1].trim();}else d.explanation+=(d.explanation?"\\n":"")+p.text.trim();}}
  }
  const blocks=[];let cur=null;
  for(const p of partI){
@@ -101,7 +103,8 @@ function wordToQuestions(paragraphs){
    }
   }else if(red.length===1){answer=red[0];}
   else{throw Error("Câu "+b.number+" không có đáp án trong Phần II và không có đúng một phương án màu đỏ.");}
-  return {question_number:b.number,topic:b.topic,question_text:question.join("\\n"),options:b.options,correct_option:answer,explanation:b.explanation.join("\\n").trim(),citation:b.citation.join("\\n").trim(),source_excerpt:""};
+  const detail=answerDetails.get(b.number)||{explanation:"",citation:""};
+  return {question_number:b.number,topic:b.topic,question_text:question.join("\\n"),options:b.options,correct_option:answer,explanation:(b.explanation.join("\\n").trim()||detail.explanation),citation:(b.citation.join("\\n").trim()||detail.citation),source_excerpt:""};
  });
  const missing=blocks.filter(b=>!answerKey.has(b.number)).map(b=>b.number);
  if(missing.length)wordImportWarnings.push("Không tìm thấy đáp án Phần II cho các câu: "+missing.join(", ")+". Các câu này được lấy theo màu đỏ ở Phần I.");

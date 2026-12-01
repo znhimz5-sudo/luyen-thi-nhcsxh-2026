@@ -74,8 +74,8 @@ function wordToQuestions(paragraphs){
    const s=p.text;
    const om=s.match(/^\s*([A-Da-d])\s*[.\):\-]\s*(.*)$/i);
    if(om){const idx="ABCD".indexOf(om[1].toUpperCase());b.options[idx]=om[2].trim();b.reds[idx]=p.red;seenOption=true;continue}
-   if(/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]?/i.test(s)){b.explanation.push(s.replace(/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]?\s*/i,""));continue}
-   if(/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]?/i.test(s)){b.citation.push(s.replace(/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]?\s*/i,""));continue}
+   if(seenOption&&/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]/i.test(s)){b.explanation.push(s.replace(/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]?\s*/i,""));continue}
+   if(seenOption&&/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]/i.test(s)){b.citation.push(s.replace(/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]?\s*/i,""));continue}
    if(!seenOption)question.push(s);
    else if(b.explanation.length)b.explanation.push(s);
    else if(b.citation.length)b.citation.push(s);

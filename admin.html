@@ -254,6 +254,118 @@ body{background-color:#f3f6fc;background-image:radial-gradient(ellipse at 8% 7%,
 #draftPreviewTitle{font-size:16px;margin:0}
 #draftQuestionRows article{box-shadow:0 2px 7px rgba(25,45,85,.035)}
 @media(max-width:760px){#draftPanel,#dashboard>section:has(#examList){padding:20px}.admin-record{align-items:flex-start;flex-direction:column;gap:12px;padding:15px 12px}.record-actions,.record-tools{width:100%;justify-content:flex-start}.record-actions .btn{flex:1 1 auto}.library-tabs{width:100%}.library-tabs .btn{flex:1;min-width:0}}
+
+/* ===== SAKURA NIGHT — ADMIN THEME (visual-only override) ===== */
+:root{
+ color-scheme:dark;
+ --bg:#100b19;--surface:#21142a;--text:#fff2fb;--muted:#c3aabd;
+ --line:rgba(244,174,218,.18);--primary:#ec4899;--primary-dark:#be185d;
+ --soft:#3a1b37;--shadow:0 12px 34px rgba(0,0,0,.28);
+}
+html{scroll-behavior:smooth}
+body{
+ color:var(--text);
+ background:
+  radial-gradient(ellipse at 8% 5%,rgba(190,24,93,.2),transparent 32%),
+  radial-gradient(ellipse at 92% 18%,rgba(124,58,237,.17),transparent 35%),
+  radial-gradient(ellipse at 50% 100%,rgba(236,72,153,.07),transparent 42%),
+  #100b19;
+}
+.bar{
+ color:#fff;background:rgba(17,10,25,.88);
+ border:0;border-bottom:1px solid rgba(244,174,218,.16);
+ box-shadow:0 10px 36px rgba(0,0,0,.3);backdrop-filter:blur(20px);
+}
+.bar:after{border-color:rgba(249,168,212,.2);box-shadow:0 0 0 28px rgba(249,168,212,.045),0 0 0 58px rgba(196,132,252,.03)}
+.bar strong{color:#fff2fb}
+.bar strong:before{background:#f472b6;box-shadow:0 0 0 4px rgba(244,114,182,.16),0 0 20px rgba(244,114,182,.35)}
+.bar a{color:#f9a8d4!important;border-color:rgba(244,174,218,.22)}
+.bar a:hover{color:#fff!important;background:rgba(236,72,153,.17)}
+.wrap{color:var(--text)}
+.panel{
+ color:var(--text);background:linear-gradient(155deg,rgba(43,24,51,.97),rgba(23,14,31,.99));
+ border:1px solid rgba(244,174,218,.17);
+ box-shadow:0 12px 34px rgba(0,0,0,.27),inset 0 1px rgba(255,255,255,.035);
+}
+.panel:hover{border-color:rgba(244,114,182,.35);box-shadow:0 18px 42px rgba(0,0,0,.34),0 0 24px rgba(236,72,153,.055)}
+.panel:after{background:linear-gradient(90deg,transparent,rgba(244,114,182,.5),transparent)}
+h1,h2,#dashboard>.panel:not(:first-child) h2{color:#fff2fb}
+.muted{color:#c3aabd}
+label{color:#e8cddd}
+input,select,textarea{
+ color:#fff2fb;background:#170d20;border:1px solid rgba(244,174,218,.23);
+}
+input::placeholder,textarea::placeholder{color:#aa91a8}
+input:hover,select:hover,textarea:hover{background:#211128;border-color:rgba(244,114,182,.52)}
+input:focus,select:focus,textarea:focus{background:#211128;border-color:#f472b6;box-shadow:0 0 0 4px rgba(236,72,153,.15)}
+input[type=file]{background:#1b1024;border-color:rgba(244,174,218,.28)}
+input[type=file]::file-selector-button{color:#ffd5e9;background:#542044}
+.btn{
+ color:#fff;background:linear-gradient(120deg,#db2777,#a855f7);
+ border-color:transparent;box-shadow:0 5px 18px rgba(219,39,119,.2);
+}
+.btn:hover{color:#fff;background:linear-gradient(120deg,#ec4899,#9333ea);border-color:transparent;box-shadow:0 9px 24px rgba(219,39,119,.3)}
+.btn.alt{color:#f1ddeb;background:#302039;border-color:rgba(244,174,218,.22);box-shadow:none}
+.btn.alt:hover{color:#fff;background:#492344;border-color:rgba(244,114,182,.42)}
+.btn.warn{color:#ffd6ad;background:#482a25;border-color:#87502f;box-shadow:none}
+.btn.warn:hover{color:#ffe5c8;background:#603326;border-color:#b56b43}
+.btn.danger{color:#fff;background:linear-gradient(120deg,#be123c,#9f1239);border-color:#be123c}
+.btn.danger:hover{background:linear-gradient(120deg,#e11d48,#be123c)}
+.item{color:var(--text);border-color:rgba(244,174,218,.14)}
+.item:hover{background:rgba(236,72,153,.07);border-color:rgba(244,114,182,.2)}
+.item b,.record-main b{color:#fff0fa}
+.msg{color:#f9c8e1;background:rgba(157,40,104,.2);border-color:rgba(244,114,182,.28)}
+.err{color:#ffc4cc;background:rgba(159,18,57,.2);border-color:rgba(251,113,133,.3)}
+#previewRows,#draftPreview{color:var(--text)!important;background:#190f22!important;border-color:rgba(244,174,218,.2)!important}
+#previewRows article{border-bottom-color:rgba(244,174,218,.14)!important}
+#previewRows article:hover{background:rgba(236,72,153,.07)}
+#previewRows article b,#draftQuestionRows article b{color:#fff0fa}
+#dashboard>.panel:first-child{
+ background-image:
+  linear-gradient(90deg,rgba(29,10,31,.88),rgba(73,22,65,.62)),
+  url("https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1600&q=85");
+ background-size:cover,cover;background-position:center,center 48%;
+ border-color:rgba(244,174,218,.25);
+}
+#dashboard>.panel:first-child h1,#dashboard>.panel:first-child .muted{color:#fff5fb}
+#dashboard>.panel:first-child:before{background-color:rgba(80,30,70,.55);opacity:.3}
+#login.panel,#recovery.panel{
+ background-image:
+  linear-gradient(90deg,rgba(29,10,31,.88),rgba(73,22,65,.62)),
+  url("https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1600&q=85");
+ border-color:rgba(244,174,218,.24);
+}
+#login.panel h1,#recovery.panel h1{color:#fff5fb}
+#login.panel .muted,#recovery.panel .muted{color:#f1d5e7}
+#login.panel form,#recovery.panel form,#login.panel #loginMsg,#recovery.panel #recoveryMsg{
+ color:#fff2fb;background:rgba(30,15,37,.94);border-color:rgba(244,174,218,.24);
+}
+#dashboard>.panel:not(:first-child) h2:before{
+ background-color:#48203f;box-shadow:inset 0 0 0 1px rgba(244,114,182,.16);
+}
+#dashboard>.panel:nth-child(2) h2:before,
+#dashboard>.panel:nth-child(3) h2:before,
+#dashboard>.panel:nth-child(4) h2:before{filter:hue-rotate(275deg) brightness(1.8)}
+.library-tabs{background:#190f22;border-color:rgba(244,174,218,.17)}
+.library-tabs .btn.alt{background:#302039;color:#eacfe2}
+.library-tabs .btn.alt:hover{background:#492344;color:#fff}
+.admin-record{background:#1b1024;border-color:rgba(244,174,218,.16)}
+.admin-record:first-child,.admin-record:last-child,.admin-record:only-child{border-color:rgba(244,174,218,.16)}
+.admin-record:hover{background:#2b1731;border-color:rgba(244,114,182,.28)}
+.record-dot{color:#80677d}
+.record-main .muted{color:#bda6bb}
+.exam-state{border:1px solid transparent}
+.state-draft{color:#ffd29f;background:rgba(180,83,9,.2);border-color:rgba(251,146,60,.2)}
+.state-published{color:#c8d5ff;background:rgba(79,70,229,.2);border-color:rgba(129,140,248,.22)}
+.state-important{color:#f5c8ff;background:rgba(168,85,247,.18);border-color:rgba(216,180,254,.2)}
+.state-active{color:#b7f7d6;background:rgba(16,185,129,.16);border-color:rgba(110,231,183,.2)}
+#draftPreviewTitle{color:#fff2fb}
+#draftQuestionRows article{background:#24152c!important;border-color:rgba(244,174,218,.15)!important}
+#status{color:#f9a8d4}
+::selection{background:#9d2868;color:#fff}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(max-width:700px){.bar{background:rgba(17,10,25,.96)}}
+
 </style></head><body><header class="bar"><strong>Xuân Hiếu · Quản trị đề thi</strong><a href="index.html" aria-label="Quay lại trang chủ">← Quay lại trang chủ</a></header><main class="wrap"><section id="login" class="panel"><h1>Đăng nhập quản trị</h1><p class="muted">Chỉ tài khoản đã được cấp quyền quản trị mới truy cập được.</p><form id="loginForm"><div class="grid"><div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Nhập email quản trị" required></div><div><label>Mật khẩu Supabase Auth</label><input id="password" type="password" autocomplete="current-password" required></div></div><p><button class="btn">Đăng nhập</button> <button type="button" id="forgot" class="btn alt">Quên mật khẩu?</button></p></form><div id="loginMsg" class="muted"></div></section><section id="recovery" class="panel hidden"><h1>Đặt mật khẩu mới</h1><p class="muted">Nhập mật khẩu mới cho tài khoản quản trị của bạn.</p><form id="recoveryForm"><div class="grid"><div><label>Mật khẩu mới</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><div><label>Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password"></div></div><p><button class="btn">Lưu mật khẩu mới</button></p></form><div id="recoveryMsg" class="muted"></div></section><div id="dashboard" class="hidden"><section class="panel"><div class="row" style="justify-content:space-between"><div><h1>Bảng điều khiển</h1><div id="who" class="muted"></div></div><div class="row"><button type="button" id="quickDraft" class="btn">＋ Tạo bài ôn nháp</button><button id="logout" class="btn alt">Đăng xuất</button></div></div></section><section class="panel"><h2>1. Tạo bộ đề mới</h2><form id="examForm"><div class="grid"><div><label>Tên bộ đề</label><input id="title" required placeholder="Ví dụ: Bộ đề ôn luyện – Bộ đề bổ sung"></div><div><label>Mã định danh (slug, không dấu)</label><input id="slug" required placeholder="bo-de-on-luyen-bo-de-bo-sung"></div><div><label>Nhóm đề thi</label><select id="category"><option>Đề thi tổng hợp</option><option>Nghiệp vụ tín dụng</option><option>Chuyên đề khác</option></select></div><div><label>Trạng thái</label><select id="status"><option value="draft">📝 Bản nháp</option><option value="published">🚀 Xuất bản</option><option value="important">⭐ Quan trọng</option><option value="active">🟢 Đang sử dụng</option></select></div></div><p><label>Mô tả</label><input id="description" placeholder="Mô tả ngắn về bộ đề"></p><p><label>Ghi chú nguồn dữ liệu</label><textarea id="source" style="min-height:75px" placeholder="Tài liệu, văn bản viện dẫn, ghi chú nguồn..."></textarea></p><button class="btn">Tạo bộ đề</button></form></section><section class="panel"><h2>2. Nhập bộ đề từ Word hoặc JSON</h2><p class="muted">Tải file Word (.docx) hoặc dán JSON. Với Word, chữ màu đỏ trong phương án A/B/C/D được nhận diện là đáp án đúng. Hệ thống sẽ tạo bản xem trước; chỉ lưu khi bạn xác nhận.</p><label>Bộ đề đích</label><select id="targetExam"></select><div class="grid"><div><label>Chọn file Word (.docx)</label><input id="docxFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div><div><label>Hoặc nhập file JSON</label><input id="jsonFile" type="file" accept=".json,application/json"></div></div><p><label>Hoặc dán dữ liệu JSON</label><textarea id="json" placeholder='[{"question_number":1,"question_text":"Nội dung câu hỏi?","options":["Phương án A","Phương án B","Phương án C","Phương án D"],"correct_option":0,"explanation":"Giải thích đáp án","citation":"Văn bản viện dẫn","topic":"Chuyên đề 1"}]'></textarea></p><div class="row"><button type="button" id="parseDocx" class="btn alt">Đọc file Word</button><button type="button" id="parseJson" class="btn alt">Đọc JSON</button></div><div id="importMsg" class="muted"></div><div id="preview" class="hidden" style="margin-top:18px"><div class="msg" id="previewSummary"></div><div id="previewErrors"></div><div id="previewRows" style="max-height:520px;overflow:auto;border:1px solid #dce8e1;border-radius:10px;padding:12px"></div><p class="row"><button type="button" id="confirmImport" class="btn" disabled>Xác nhận và lưu bộ đề</button><button type="button" id="cancelPreview" class="btn alt">Hủy bản xem trước</button></p></div></section><section class="panel" id="draftPanel"><h2>3. Bài đăng nháp</h2><p class="muted">Xem lại nội dung câu hỏi, đáp án, giải thích và viện dẫn trước khi xuất bản.</p><div id="draftList">Đang tải bản nháp…</div><div id="draftPreview" class="hidden" style="margin-top:18px"><div class="row" style="justify-content:space-between"><h2 id="draftPreviewTitle">Xem trước bản nháp</h2><button type="button" class="btn alt" id="closeDraftPreview">Đóng xem trước</button></div><div id="draftPreviewMeta" class="muted"></div><div id="draftQuestionRows" style="margin-top:12px"></div><div class="row" style="margin-top:16px"><button type="button" class="btn" id="publishDraftPreview">Xuất bản bộ đề này</button></div></div></section><section class="panel"><h2>4. Quản lý thư viện</h2><div class="row library-tabs" role="group" aria-label="Lọc thư viện"><button type="button" class="btn" data-library-filter="published" aria-pressed="true">🚀 Xuất bản</button><button type="button" class="btn alt" data-library-filter="draft" aria-pressed="false">📝 Bản nháp</button></div><div id="examList">Đang tải…</div></section></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
 const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");let current=null,all=[];const $=id=>document.getElementById(id),msg=(id,t,err=false)=>{$(id).textContent=t;$(id).className=err?'msg err':'msg'};const recoveryUrl="https://luyen-thi-nhcsxh-2026-git-main-xan-u.vercel.app/admin.html";async function showRecovery(){ $("login").classList.add("hidden"); $("recovery").classList.remove("hidden"); $("dashboard").classList.add("hidden"); }$("forgot").onclick=async()=>{let email=$("email").value.trim();if(!email){msg("loginMsg","Nhập email trước khi yêu cầu đặt lại mật khẩu.",true);return}let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:recoveryUrl});msg("loginMsg",error?error.message:"Đã gửi email khôi phục. Hãy mở email mới nhất để đặt mật khẩu.");};$("recoveryForm").onsubmit=async e=>{e.preventDefault();let p=$("newPassword").value;if(p!==$("confirmPassword").value){msg("recoveryMsg","Hai mật khẩu không trùng khớp.",true);return}let {error}=await db.auth.updateUser({password:p});if(error){msg("recoveryMsg",error.message,true);return}await db.auth.signOut();msg("recoveryMsg","Đã đổi mật khẩu. Bạn có thể quay lại đăng nhập bằng mật khẩu mới.");$("recoveryForm").reset();$("recovery").classList.add("hidden");$("login").classList.remove("hidden");};async function enterAdmin(user){
  if(!user){msg("loginMsg","Đăng nhập chưa tạo được phiên. Hãy kiểm tra lại kết nối và thử lại.",true);return}

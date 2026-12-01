@@ -56,19 +56,19 @@ function parseWordXml(xml){
 }
 let wordImportWarnings=[];
 function wordToQuestions(paragraphs){
- const splitAt=paragraphs.findIndex(p=>/^\\s*PHẦN\\s+II\\s*\\.\\s*ĐÁP\\s*ÁN/i.test(p.text));
+ const splitAt=paragraphs.findIndex(p=>/^\s*PHẦN\s+II\s*\.\s*ĐÁP\s*ÁN/i.test(p.text));
  const partI=splitAt<0?paragraphs:paragraphs.slice(0,splitAt);
  const partII=splitAt<0?[]:paragraphs.slice(splitAt+1);
  const answerKey=new Map(),answerDetails=new Map();let activeNo=null;
  for(const p of partII){
-  const m=p.text.match(/^\\s*Câu\\s*(\\d+)\\s*[:.]\\s*Đáp\\s*án\\s*([A-D])\\b/i);
+  const m=p.text.match(/^\s*Câu\s*(\d+)\s*[:.]\s*Đáp\s*án\s*([A-D])\b/i);
   if(m){activeNo=Number(m[1]);answerKey.set(activeNo,"ABCD".indexOf(m[2].toUpperCase()));answerDetails.set(activeNo,{explanation:"",citation:""});continue;}
-  if(activeNo!==null&&!/^\\s*\\d+\\./.test(p.text)){const d=answerDetails.get(activeNo);if(d){const cm=p.text.match(/(?:Viện dẫn|Căn cứ)\\s*[:：]\\s*(.*)$/i);if(cm){const before=p.text.slice(0,cm.index).trim();if(before)d.explanation+=(d.explanation?"\\n":"")+before;d.citation+=(d.citation?"\\n":"")+cm[1].trim();}else d.explanation+=(d.explanation?"\\n":"")+p.text.trim();}}
+  if(activeNo!==null&&!/^\s*\d+\./.test(p.text)){const d=answerDetails.get(activeNo);if(d){const cm=p.text.match(/(?:Viện dẫn|Căn cứ)\s*[:：]\s*(.*)$/i);if(cm){const before=p.text.slice(0,cm.index).trim();if(before)d.explanation+=(d.explanation?"\n":"")+before;d.citation+=(d.citation?"\n":"")+cm[1].trim();}else d.explanation+=(d.explanation?"\n":"")+p.text.trim();}}
  }
  const blocks=[];let cur=null;
  for(const p of partI){
-  const m=p.text.match(/^\\s*(?:Câu|Cau)\\s*(\\d+)\\s*[.:)\\-]?\\s*(.*)$/i);
-  if(m&&!/^\\s*(?:đáp án|đáp an)\\b/i.test(m[2]||"")){
+  const m=p.text.match(/^\s*(?:Câu|Cau)\s*(\d+)\s*[.:)\-]?\s*(.*)$/i);
+  if(m&&!/^\s*(?:đáp án|đáp an)\b/i.test(m[2]||"")){
    if(cur)blocks.push(cur);
    cur={number:Number(m[1]),parts:[],options:["","","",""],reds:[false,false,false,false],explanation:[],citation:[],topic:""};
    if(m[2])cur.parts.push({text:m[2],red:p.red});
@@ -83,10 +83,10 @@ function wordToQuestions(paragraphs){
   let question=[],seenOption=false;
   for(const p of b.parts){
    const s=p.text;
-   const om=s.match(/^\\s*([A-Da-d])\\s*[.\\):\\-]\\s*(.*)$/i);
+   const om=s.match(/^\s*([A-Da-d])\s*[.\):\-]\s*(.*)$/i);
    if(om){const idx="ABCD".indexOf(om[1].toUpperCase());b.options[idx]=om[2].trim();b.reds[idx]=p.red;seenOption=true;continue}
-   if(seenOption&&/^\\s*(giải thích|giải đáp|phân tích)\\s*[:：-]/i.test(s)){b.explanation.push(s.replace(/^\\s*(giải thích|giải đáp|phân tích)\\s*[:：-]?\\s*/i,""));continue}
-   if(seenOption&&/^\\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\\s*[:：-]/i.test(s)){b.citation.push(s.replace(/^\\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\\s*[:：-]?\\s*/i,""));continue}
+   if(seenOption&&/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]/i.test(s)){b.explanation.push(s.replace(/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]?\s*/i,""));continue}
+   if(seenOption&&/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]/i.test(s)){b.citation.push(s.replace(/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]?\s*/i,""));continue}
    if(!seenOption)question.push(s);
    else if(b.explanation.length)b.explanation.push(s);
    else if(b.citation.length)b.citation.push(s);
@@ -104,7 +104,7 @@ function wordToQuestions(paragraphs){
   }else if(red.length===1){answer=red[0];}
   else{throw Error("Câu "+b.number+" không có đáp án trong Phần II và không có đúng một phương án màu đỏ.");}
   const detail=answerDetails.get(b.number)||{explanation:"",citation:""};
-  return {question_number:b.number,topic:b.topic,question_text:question.join("\\n"),options:b.options,correct_option:answer,explanation:(b.explanation.join("\\n").trim()||detail.explanation),citation:(b.citation.join("\\n").trim()||detail.citation),source_excerpt:""};
+  return {question_number:b.number,topic:b.topic,question_text:question.join("\n"),options:b.options,correct_option:answer,explanation:(b.explanation.join("\n").trim()||detail.explanation),citation:(b.citation.join("\n").trim()||detail.citation),source_excerpt:""};
  });
  const missing=blocks.filter(b=>!answerKey.has(b.number)).map(b=>b.number);
  if(missing.length)wordImportWarnings.push("Không tìm thấy đáp án Phần II cho các câu: "+missing.join(", ")+". Các câu này được lấy theo màu đỏ ở Phần I.");

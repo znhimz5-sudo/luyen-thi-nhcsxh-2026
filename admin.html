@@ -464,8 +464,38 @@ guard();
   }
   const exams=data||[];
   if(target)target.innerHTML=exams.map(e=>'<option value="'+safeText(e.id)+'">'+safeText(e.title)+' ('+safeText(e.status)+')</option>').join("");
-  if(draft)draft.innerHTML=exams.filter(e=>e.status==="draft").map(e=>'<div class="item"><div><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu · '+safeText(e.category||"")+'</div></div></div>').join("")||'<div class="msg">Chưa có bài đăng nháp nào.</div>';
-  if(library)library.innerHTML=exams.map(e=>'<div class="item"><div><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu · '+safeText(e.category||"")+' · '+safeText(e.status||"")+'</div></div></div>').join("")||'<div class="msg">Thư viện chưa có bộ đề nào.</div>';
+  const actions=(e,isDraft)=>'<div class="row"><button class="btn alt" data-fb-preview="'+safeText(e.id)+'">Xem bản nháp</button><button class="btn alt" data-fb-edit="'+safeText(e.id)+'">Sửa tiêu đề</button><button class="btn '+(isDraft?'':'warn')+'" data-fb-toggle="'+safeText(e.id)+'" data-next="'+(isDraft?'published':'draft')+'">'+(isDraft?'Xuất bản':'Chuyển thành nháp')+'</button><button class="btn danger" data-fb-delete="'+safeText(e.id)+'">Xóa</button></div>';
+  if(draft)draft.innerHTML=exams.filter(e=>e.status==="draft").map(e=>'<div class="item"><div><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu · '+safeText(e.category||"")+' · Bản nháp</div></div>'+actions(e,true)+'</div>').join("")||'<div class="msg">Chưa có bài đăng nháp nào.</div>';
+  if(library)library.innerHTML=exams.map(e=>'<div class="item"><div><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu · '+safeText(e.category||"")+' · '+safeText(e.status||"")+'</div></div>'+actions(e,e.status==="draft")+'</div>').join("")||'<div class="msg">Thư viện chưa có bộ đề nào.</div>';
+  document.querySelectorAll("[data-fb-preview]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.fbPreview,exam=exams.find(x=>x.id===id);if(!exam)return;
+   const panel=document.getElementById("draftPreview"),heading=document.getElementById("draftPreviewTitle"),meta=document.getElementById("draftPreviewMeta"),rows=document.getElementById("draftQuestionRows");
+   if(panel)panel.classList.remove("hidden");if(heading)heading.textContent=exam.title;if(meta)meta.textContent=(exam.question_count||0)+" câu · "+(exam.category||"")+" · "+exam.status;
+   if(rows)rows.textContent="Đang tải nội dung câu hỏi…";
+   const q=await db.from("questions").select("*").eq("exam_id",id).order("question_number",{ascending:true});
+   if(!rows)return;if(q.error){rows.textContent="Không tải được câu hỏi: "+q.error.message;return}
+   if(!q.data?.length){rows.textContent="Bộ đề chưa có dữ liệu câu hỏi trong bảng questions.";return}
+   rows.innerHTML=q.data.map(x=>'<article class="item"><b>Câu '+safeText(x.question_number)+'. '+safeText(x.question_text)+'</b><div>'+((x.options||[]).map((o,j)=>'<p>'+("ABCD"[j]||"")+" . "+safeText(o)+(j===Number(x.correct_option)?" ✓":"")+'</p>').join(""))+'</div><p>'+safeText(x.explanation||"")+'</p><p>'+safeText(x.citation||"")+'</p></article>').join("");
+   panel?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  document.querySelectorAll("[data-fb-edit]").forEach(b=>b.onclick=async()=>{
+   const e=exams.find(x=>x.id===b.dataset.fbEdit);if(!e)return;
+   const title=prompt("Nhập tiêu đề mới:",e.title);if(title===null)return;
+   if(!title.trim()){alert("Tiêu đề không được để trống.");return}
+   const result=await db.from("exams").update({title:title.trim(),updated_at:new Date().toISOString()}).eq("id",e.id);
+   if(result.error){alert("Không sửa được: "+result.error.message);return}await loadAdminLists(db);
+  });
+  document.querySelectorAll("[data-fb-toggle]").forEach(b=>b.onclick=async()=>{
+   const result=await db.from("exams").update({status:b.dataset.next,updated_at:new Date().toISOString()}).eq("id",b.dataset.fbToggle);
+   if(result.error){alert("Không cập nhật được: "+result.error.message);return}await loadAdminLists(db);
+  });
+  document.querySelectorAll("[data-fb-delete]").forEach(b=>b.onclick=async()=>{
+   const e=exams.find(x=>x.id===b.dataset.fbDelete);if(!e)return;
+   if(!confirm('Bạn chắc chắn muốn xóa "'+e.title+'"?'))return;
+   if(prompt('Nhập XOA để xác nhận xóa bộ đề và câu hỏi liên quan:')!=="XOA")return;
+   const result=await db.from("exams").delete().eq("id",e.id);
+   if(result.error){alert("Không xóa được: "+result.error.message);return}await loadAdminLists(db);
+  });
  }
  async function enter(user,db){
   const {data,error}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();

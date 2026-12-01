@@ -428,4 +428,70 @@ $("confirmImport").onclick=async()=>{
  finally{$("confirmImport").textContent="Xác nhận và lưu bộ đề";$("confirmImport").disabled=!stagedQuestions.length||!$("targetExam").value}
 };
 guard();
+</script>
+<script>
+/* Independent admin-login fallback: runs even if the main admin script has a syntax/runtime error. */
+(function(){
+ const show=(message,isError)=>{
+  const el=document.getElementById("loginMsg");
+  if(el){el.textContent=message;el.className=isError?"msg err":"msg";}
+ };
+ const reveal=(user)=>{
+  const login=document.getElementById("login"),dash=document.getElementById("dashboard");
+  if(login)login.classList.add("hidden");
+  if(dash)dash.classList.remove("hidden");
+  const who=document.getElementById("who");
+  if(who)who.textContent=(user.email||"")+" · Quản trị viên";
+ };
+ async function client(){
+  if(!window.supabase||!window.supabase.createClient)throw new Error("Không tải được thư viện Supabase. Kiểm tra kết nối mạng hoặc bloqueador de conteúdo.");
+  return window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb",{
+   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
+ }
+ let dbPromise=client();
+ async function enter(user,db){
+  const {data,error}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
+  if(error)throw new Error("Đăng nhập thành công nhưng không đọc được quyền admin: "+error.message);
+  if(data?.role!=="admin")throw new Error("Tài khoản đã đăng nhập nhưng hồ sơ chưa có role=admin.");
+  reveal(user);
+  show("Đã đăng nhập và xác minh quyền quản trị.",false);
+  if(typeof window.refresh==="function")await window.refresh();
+ }
+ document.addEventListener("submit",async function(e){
+  if(!e.target||e.target.id!=="loginForm")return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const button=e.target.querySelector('button[type="submit"],button:not([type])');
+  if(button){button.disabled=true;button.textContent="Đang đăng nhập…";}
+  show("Đang kết nối máy chủ xác thực…",false);
+  try{
+   const db=await dbPromise;
+   const {data,error}=await db.auth.signInWithPassword({
+    email:document.getElementById("email").value.trim(),
+    password:document.getElementById("password").value
+   });
+   if(error)throw new Error("Supabase từ chối đăng nhập: "+error.message);
+   if(!data?.user||!data?.session)throw new Error("Máy chủ không trả về phiên đăng nhập.");
+   await enter(data.user,db);
+  }catch(err){show("Không thể vào trang quản trị: "+(err&&err.message?err.message:String(err)),true);}
+  finally{if(button){button.disabled=false;button.textContent="Đăng nhập";}}
+ },true);
+ window.addEventListener("error",function(e){
+  if(document.getElementById("login")&&!document.getElementById("login").classList.contains("hidden")){
+   show("Lỗi JavaScript trên trang: "+(e.message||"Không xác định")+". Hãy gửi ảnh màn hình cho tôi.",true);
+  }
+ });
+ window.addEventListener("unhandledrejection",function(e){
+  if(document.getElementById("login")&&!document.getElementById("login").classList.contains("hidden")){
+   const reason=e.reason;show("Lỗi xử lý đăng nhập: "+(reason&&reason.message?reason.message:String(reason)),true);
+  }
+ });
+ dbPromise.then(async db=>{
+  try{
+   const {data,error}=await db.auth.getSession();
+   if(error)throw error;
+   if(data?.session?.user)await enter(data.session.user,db);
+  }catch(err){show("Không khôi phục được phiên đăng nhập: "+(err.message||String(err)),true);}
+ }).catch(err=>show("Không khởi tạo được xác thực: "+(err.message||String(err)),true));
+})();
 </script></body></html>

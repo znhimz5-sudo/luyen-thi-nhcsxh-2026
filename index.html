@@ -884,7 +884,7 @@
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-secondary" onclick="exportCsv()">Xuất CSV</button>
-          <button type="button" class="btn btn-danger-outline" id="reset-btn" onclick="handleReset(this)">Xóa bài làm</button>
+          <button type="button" class="btn btn-danger-outline" id="reset-btn" onclick="handleReset(this)">Làm lại từ đầu</button>
         </div>
       </div>
 
@@ -3490,24 +3490,37 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       container.innerHTML = html;
     }
 
+    const LOCAL_PROGRESS_KEY = `xuanhieu2026luyenthi_progress_v1`;
+
+    function getPersistableState() {
+      return {
+        topic: state.topic,
+        filter: state.filter,
+        viewMode: state.viewMode,
+        shuffle: state.shuffle,
+        shuffleOrder: state.shuffleOrder,
+        currentId: state.currentId,
+        answers: state.answers,
+        flagged: state.flagged
+      };
+    }
+
     async function persistState() {
       const statusEl = document.getElementById(`save-status`);
+      let localSaved = false;
+      try {
+        localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(getPersistableState()));
+        localSaved = true;
+      } catch (e) {
+        /* localStorage may be disabled or full */
+      }
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
-          await window.notebookAppApi.setAppState({
-            topic: state.topic,
-            filter: state.filter,
-            viewMode: state.viewMode,
-            shuffle: state.shuffle,
-            shuffleOrder: state.shuffleOrder,
-            currentId: state.currentId,
-            answers: state.answers,
-            flagged: state.flagged
-          });
-          if (statusEl) statusEl.textContent = `Đã lưu tiến độ`;
+          await window.notebookAppApi.setAppState(getPersistableState());
         }
+        if (statusEl) statusEl.textContent = localSaved ? `Đã tự động lưu trên thiết bị` : `Không thể lưu tiến độ`;
       } catch (e) {
-        if (statusEl) statusEl.textContent = `Lưu tạm trong phiên`;
+        if (statusEl) statusEl.textContent = localSaved ? `Đã tự động lưu trên thiết bị` : `Lưu tạm trong phiên`;
       }
     }
 
@@ -3650,19 +3663,31 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       if (!btn) return;
       if (btn.dataset.armed !== `true`) {
         btn.dataset.armed = `true`;
-        btn.textContent = `Bấm lần nữa để xác nhận xóa`;
+        btn.textContent = `Bấm lần nữa để xác nhận làm lại`;
         setTimeout(function() {
           if (btn.dataset.armed === `true`) {
             btn.dataset.armed = `false`;
-            btn.textContent = `Xóa bài làm`;
+            btn.textContent = `Làm lại từ đầu`;
           }
         }, 4000);
         return;
       }
       btn.dataset.armed = `false`;
-      btn.textContent = `Xóa bài làm`;
+      btn.textContent = `Làm lại từ đầu`;
+      state.topic = `all`;
+      state.filter = `all`;
+      state.viewMode = `single`;
+      state.shuffle = false;
+      state.shuffleOrder = [];
+      state.currentId = 1;
       state.answers = {};
       state.flagged = {};
+      const topicSelect = document.getElementById(`topic-select`);
+      const filterSelect = document.getElementById(`filter-select`);
+      const shuffleBtn = document.getElementById(`shuffle-btn`);
+      if (topicSelect) topicSelect.value = `all`;
+      if (filterSelect) filterSelect.value = `all`;
+      if (shuffleBtn) shuffleBtn.textContent = `Xáo thứ tự: Tắt`;
       render();
       persistState();
     }
@@ -3707,22 +3732,30 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
 
     async function initApp() {
       populateTopicSelect();
+      let saved = null;
+      try {
+        const localSaved = localStorage.getItem(LOCAL_PROGRESS_KEY);
+        if (localSaved) saved = JSON.parse(localSaved);
+      } catch (e) {
+        /* ignore invalid or unavailable local progress */
+      }
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-          const saved = await window.notebookAppApi.getAppState();
-          if (saved && typeof saved === `object`) {
-            if (saved.topic) state.topic = saved.topic;
-            if (saved.filter) state.filter = saved.filter;
-            if (saved.viewMode) state.viewMode = saved.viewMode;
-            if (typeof saved.shuffle === `boolean`) state.shuffle = saved.shuffle;
-            if (Array.isArray(saved.shuffleOrder)) state.shuffleOrder = saved.shuffleOrder;
-            if (saved.currentId) state.currentId = saved.currentId;
-            if (saved.answers && typeof saved.answers === `object`) state.answers = saved.answers;
-            if (saved.flagged && typeof saved.flagged === `object`) state.flagged = saved.flagged;
-          }
+          const appSaved = await window.notebookAppApi.getAppState();
+          if (appSaved && typeof appSaved === `object`) saved = appSaved;
         }
       } catch (e) {
-        /* ignore restore error */
+        /* keep the browser-saved progress */
+      }
+      if (saved && typeof saved === `object`) {
+        if (saved.topic) state.topic = saved.topic;
+        if (saved.filter) state.filter = saved.filter;
+        if (saved.viewMode) state.viewMode = saved.viewMode;
+        if (typeof saved.shuffle === `boolean`) state.shuffle = saved.shuffle;
+        if (Array.isArray(saved.shuffleOrder)) state.shuffleOrder = saved.shuffleOrder;
+        if (saved.currentId) state.currentId = saved.currentId;
+        if (saved.answers && typeof saved.answers === `object`) state.answers = saved.answers;
+        if (saved.flagged && typeof saved.flagged === `object`) state.flagged = saved.flagged;
       }
 
       const selTopic = document.getElementById(`topic-select`);

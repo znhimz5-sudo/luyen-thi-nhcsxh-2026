@@ -39,12 +39,13 @@ function parseWordXml(xml){
  for(const p of pars){
   let text=(p.textContent||"").replace(/\s+/g," ").trim();
   if(!text)continue;
+  // Detect red formatting anywhere inside this paragraph. Word may split
+  // one option into many runs, with the color attached to each run's rPr.
   let red=false;
-  const runs=[...p.getElementsByTagNameNS("*","r")];
-  for(const r of runs){
-   const color=r.getElementsByTagNameNS("*","color")[0];
-   const val=(color?.getAttributeNS(wordNs,"val")||color?.getAttribute("w:val")||color?.getAttribute("val")||"").replace("#","").toUpperCase();
-   if(val&&(/^(FF0000|C00000|C0504D|E60000|RED)$/.test(val)||(/^([A-F0-9]{6})$/.test(val)&&parseInt(val.slice(0,2),16)>150&&parseInt(val.slice(2,4),16)<100&&parseInt(val.slice(4,6),16)<100)))red=true;
+  const colors=[...p.getElementsByTagNameNS("*","color")];
+  for(const color of colors){
+   const val=(color.getAttributeNS(wordNs,"val")||color.getAttribute("w:val")||color.getAttribute("val")||"").replace("#","").toUpperCase();
+   if(val&&(/^(FF0000|C00000|C0504D|E60000|RED)$/.test(val)||(/^([A-F0-9]{6})$/.test(val)&&parseInt(val.slice(0,2),16)>150&&parseInt(val.slice(2,4),16)<100&&parseInt(val.slice(4,6),16)<100))){red=true;break;}
   }
   const styleNode=p.getElementsByTagNameNS("*","pStyle")[0];
   const style=styleNode?(styleNode.getAttributeNS(wordNs,"val")||styleNode.getAttribute("w:val")||styleNode.getAttribute("val")||""):"";

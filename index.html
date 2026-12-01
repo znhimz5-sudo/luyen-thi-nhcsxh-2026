@@ -307,6 +307,54 @@ footer a{color:#f9a8d4}
 }
 
 
+
+/* Sakura distribution: petals across the center and right side */
+.card::before{
+  left:50%;
+  text-shadow:
+    -155px 18px 0 #ff9acb,
+    -125px 72px 0 #ffc0df,
+    -95px 34px 0 #f472b6,
+    -65px 96px 0 #ffadd2,
+    -35px 48px 0 #ffd1e7,
+    -5px 112px 0 #f9a8d4,
+    25px 24px 0 #ff9acb,
+    55px 82px 0 #ffc0df,
+    85px 42px 0 #f472b6,
+    115px 104px 0 #ffadd2,
+    145px 58px 0 #ffd1e7,
+    175px 16px 0 #f9a8d4,
+    -140px 126px 0 #ffadd2,
+    -80px 142px 0 #ffc0df,
+    -20px 138px 0 #f472b6,
+    40px 150px 0 #ffd1e7,
+    100px 132px 0 #ff9acb,
+    160px 146px 0 #f9a8d4;
+}
+.card::after{
+  left:50%;
+  text-shadow:
+    -170px 52px 0 #ffc0df,
+    -140px 108px 0 #f472b6,
+    -110px 22px 0 #ffadd2,
+    -80px 76px 0 #ffd1e7,
+    -50px 128px 0 #ff9acb,
+    -20px 42px 0 #f9a8d4,
+    10px 96px 0 #ffc0df,
+    40px 18px 0 #f472b6,
+    70px 116px 0 #ffadd2,
+    100px 62px 0 #ffd1e7,
+    130px 136px 0 #ff9acb,
+    160px 32px 0 #f9a8d4,
+    -155px 148px 0 #ff9acb,
+    -95px 156px 0 #ffd1e7,
+    -35px 164px 0 #ffc0df,
+    25px 154px 0 #f472b6,
+    85px 166px 0 #ffadd2,
+    145px 158px 0 #f9a8d4;
+  filter:none;
+}
+
 /* Sakura hover refinement: faster, denser petals, no artificial glow */
 .card::before,.card::after{
   filter:none;

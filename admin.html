@@ -464,7 +464,7 @@ guard();
   }
   const exams=data||[];
   if(target)target.innerHTML=exams.map(e=>'<option value="'+safeText(e.id)+'">'+safeText(e.title)+' ('+safeText(e.status)+')</option>').join("");
-  const actions=(e,isDraft)=>'<div class="row"><button class="btn alt" data-fb-preview="'+safeText(e.id)+'">Xem bản nháp</button><button class="btn alt" data-fb-edit="'+safeText(e.id)+'">Sửa tiêu đề</button><button class="btn '+(isDraft?'':'warn')+'" data-fb-toggle="'+safeText(e.id)+'" data-next="'+(isDraft?'published':'draft')+'">'+(isDraft?'Xuất bản':'Chuyển thành nháp')+'</button><button class="btn danger" data-fb-delete="'+safeText(e.id)+'">Xóa</button></div>';
+  const actions=(e,isDraft)=>'<div class="row"><button class="btn alt" data-fb-preview="'+safeText(e.id)+'">Xem bản nháp</button><button class="btn alt" data-fb-edit="'+safeText(e.id)+'">Sửa tiêu đề</button><button class="btn alt" data-fb-cover="'+safeText(e.id)+'">Đổi ảnh ngẫu nhiên</button><button class="btn '+(isDraft?'':'warn')+'" data-fb-toggle="'+safeText(e.id)+'" data-next="'+(isDraft?'published':'draft')+'">'+(isDraft?'Xuất bản':'Chuyển thành nháp')+'</button><button class="btn danger" data-fb-delete="'+safeText(e.id)+'">Xóa</button></div><div class="muted" style="margin-top:6px">Ảnh bìa: '+(e.cover_image?'Đã thiết lập':'Đang dùng ảnh mặc định')+'</div>';
   if(draft)draft.innerHTML=exams.filter(e=>e.status==="draft").map(e=>'<div class="item"><div><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu · '+safeText(e.category||"")+' · Bản nháp</div></div>'+actions(e,true)+'</div>').join("")||'<div class="msg">Chưa có bài đăng nháp nào.</div>';
   if(library)library.innerHTML=exams.map(e=>'<div class="item"><div><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu · '+safeText(e.category||"")+' · '+safeText(e.status||"")+'</div></div>'+actions(e,e.status==="draft")+'</div>').join("")||'<div class="msg">Thư viện chưa có bộ đề nào.</div>';
   document.querySelectorAll("[data-fb-preview]").forEach(b=>b.onclick=async()=>{
@@ -484,6 +484,16 @@ guard();
    if(!title.trim()){alert("Tiêu đề không được để trống.");return}
    const result=await db.from("exams").update({title:title.trim(),updated_at:new Date().toISOString()}).eq("id",e.id);
    if(result.error){alert("Không sửa được: "+result.error.message);return}await loadAdminLists(db);
+  });
+  document.querySelectorAll("[data-fb-cover]").forEach(b=>b.onclick=async()=>{
+   const pool=["https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=1000&q=85"];
+   const exam=exams.find(x=>x.id===b.dataset.fbCover);if(!exam)return;
+   const choices=pool.filter(url=>url!==exam.cover_image);const cover=choices[Math.floor(Math.random()*choices.length)];
+   b.disabled=true;b.textContent="Đang đổi ảnh…";
+   try{const result=await db.from("exams").update({cover_image:cover,updated_at:new Date().toISOString()}).eq("id",exam.id);
+    if(result.error)throw result.error;
+    await loadAdminLists(db);alert("Đã đổi ảnh bìa cho bộ đề: "+exam.title);
+   }catch(err){alert("Không đổi được ảnh: "+(err.message||err));b.disabled=false;b.textContent="Đổi ảnh ngẫu nhiên";}
   });
   document.querySelectorAll("[data-fb-toggle]").forEach(b=>b.onclick=async()=>{
    const result=await db.from("exams").update({status:b.dataset.next,updated_at:new Date().toISOString()}).eq("id",b.dataset.fbToggle);

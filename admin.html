@@ -63,7 +63,7 @@ function wordToQuestions(paragraphs){
  for(const p of partII){
   const m=p.text.match(/^\s*Câu\s*(\d+)\s*[:.]\s*Đáp\s*án\s*([A-D])\b/i);
   if(m){activeNo=Number(m[1]);answerKey.set(activeNo,"ABCD".indexOf(m[2].toUpperCase()));answerDetails.set(activeNo,{explanation:"",citation:""});continue;}
-  if(activeNo!==null&&!/^\s*\d+\./.test(p.text)){const d=answerDetails.get(activeNo);if(d){const cm=p.text.match(/(?:Viện dẫn|Căn cứ)\s*[:：]\s*(.*)$/i);if(cm){const before=p.text.slice(0,cm.index).trim();if(before)d.explanation+=(d.explanation?"\n":"")+before;d.citation+=(d.citation?"\n":"")+cm[1].trim();}else d.explanation+=(d.explanation?"\n":"")+p.text.trim();}}
+  if(activeNo!==null&&!/^\s*\d+\./.test(p.text)){const d=answerDetails.get(activeNo);if(d){const cm=p.text.match(/(?:Viện dẫn|Căn cứ)(?:\s*[:：]\s*|\s+)(.*)$/i);if(cm){const before=p.text.slice(0,cm.index).trim();if(before)d.explanation+=(d.explanation?"\n":"")+before;d.citation+=(d.citation?"\n":"")+cm[1].trim();}else d.explanation+=(d.explanation?"\n":"")+p.text.trim();}}
  }
  const blocks=[];let cur=null;
  for(const p of partI){

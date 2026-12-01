@@ -404,58 +404,9 @@ footer a{color:#f9a8d4}
  100%{transform:translate3d(var(--drift),475px,0) rotate(calc(var(--rot) + 390deg)) scale(.88);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.card:hover .sakura-rain,.card:focus-within .sakura-rain{opacity:0}}
-</style></head><body><header class="top"><div><div class="brand">Luyện thi </div><div class="tag">Học tốt hôm nay – Vững vàng nghiệp vụ ngày mai!</div></div><nav class="nav"><a class="active" href="index.html">▣ Thư viện đề thi</a><a href="quiz.html">▤ Luyện thi</a></nav></header><main><section class="hero"><div class="art">📚</div><div><div class="eyebrow">Hệ thống ôn luyện</div><h1>Thư viện đề thi</h1><p>Tổng hợp các bộ đề thi, giúp bạn ôn luyện hiệu quả</p><input id="search" class="search" placeholder="⌕  Tìm kiếm bộ đề thi... (ví dụ: tín dụng, nghiệp vụ, 2026)"></div></section><div class="filters"><button class="filter active" data-cat="all">▦ Tất cả</button><button class="filter" data-cat="Đề thi tổng hợp">▤ Đề thi tổng hợp</button><button class="filter" data-cat="Nghiệp vụ tín dụng">♧ Nghiệp vụ tín dụng</button><button class="filter" data-cat="Chuyên đề khác">★ Chuyên đề khác</button></div><div class="date-filters"><span class="date-label">Lọc ngày đăng:</span><label>Từ ngày <input id="dateFrom" type="date" aria-label="Từ ngày đăng"></label><label>Đến ngày <input id="dateTo" type="date" aria-label="Đến ngày đăng"></label><button id="clearDates" type="button">Xóa lọc ngày</button></div><div class="head"><div><h2>Danh sách bộ đề</h2><p>Chọn bộ đề bạn muốn ôn luyện</p></div><span id="count"></span></div><section id="cards" class="cards"><div class="empty">Đang tải thư viện đề thi…</div></section><div class="note">💡 Mỗi bộ đề có dữ liệu và tiến độ riêng. Khu vực quản trị dành cho người được cấp quyền.</div></main><footer>Học tập hôm nay – Thành công ngày mai　 ·　 <a href="admin.html">Quản trị hệ thống</a></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");let exams=[],cat="all";const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));function sakuraMarkup(){return '<div class="sakura-rain" aria-hidden="true">'+Array.from({length:18},(_,i)=>{const x=18+((i*37)%78),delay=-((i*1.73)%8.5).toFixed(2),duration=(5.8+((i*13)%29)/10).toFixed(2),drift=(-34+((i*23)%69))+'px',size=(11+((i*7)%7))+'px',rot=(-90+((i*47)%180))+'deg';return '<span style="--x:'+x+'%;--delay:'+delay+'s;--duration:'+duration+'s;--drift:'+drift+';--size:'+size+';--rot:'+rot+'">🌸</span>'}).join('')+'</div>'}
-function draw(){let q=document.getElementById("search").value.toLowerCase().trim(),from=document.getElementById("dateFrom").value,to=document.getElementById("dateTo").value,a=exams.filter(e=>{let day=e.created_at?new Date(e.created_at).toLocaleDateString("sv-SE"):"";return(cat==="all"||e.category===cat)&&[e.title,e.description,e.category,e.slug].join(" ").toLowerCase().includes(q)&&(!from||(day&&day>=from))&&(!to||(day&&day<=to))});document.getElementById("count").textContent=a.length+" bộ đề";document.getElementById("cards").innerHTML=a.length?a.map(e=>{let main=e.slug==="nhcsxh-2026-bo-de-chinh";return '<article class="card '+(main?'primary':'')+(e.is_pinned?' is-pinned':'')+'">'+sakuraMarkup()+(e.is_pinned?'<span class="pin-badge">📌 ĐÃ GHIM</span>':'')+'<div class="ctop" style="background-image:linear-gradient(90deg,rgba(3,58,42,.58),rgba(3,58,42,.08)),url(&quot;'+(e.cover_image||"https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1000&q=85")+'&quot;);background-position:center;background-size:cover"><div class="ico">'+(main?'☷':'🎁')+'</div><span class="status">'+(main?'🟢 Đang sử dụng':e.status==="important"?'⭐ Quan trọng':e.status==="active"?'🟢 Đang sử dụng':e.status==="published"?'🚀 Đã xuất bản':'📝 Bản nháp')+'</span></div><span class="posted-at">Đăng: '+(e.created_at?new Date(e.created_at).toLocaleDateString("vi-VN"):'Chưa rõ ngày')+'</span><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"Bộ câu hỏi luyện tập")+'</p><div class="meta">▥ '+Number(e.question_count||0)+' câu hỏi · '+esc(e.category||"Tổng hợp")+'</div><a class="open" href="'+(main?'quiz.html':'exam.html?slug='+encodeURIComponent(e.slug))+'">▶　Vào luyện thi</a></article>'}).join(""):'<div class="empty">Không tìm thấy bộ đề phù hợp.</div>'}async function load(){let {data,error}=await db.from("exams").select("id,slug,title,description,category,question_count,status,sort_order,created_at,cover_image,is_pinned").neq("status","draft").order("is_pinned",{ascending:false}).order("sort_order").order("created_at");if(error){document.getElementById("cards").innerHTML='<div class="empty">Không tải được thư viện đề thi. Hãy tải lại trang.</div>';console.error(error);return}exams=data||[];const setting=await db.from("site_settings").select("setting_value").eq("setting_key","homepage_cover_url").maybeSingle();if(!setting.error&&setting.data?.setting_value)document.querySelector(".hero").style.setProperty("--homepage-cover",'url("'+setting.data.setting_value+'")');draw()}document.getElementById("search").addEventListener("input",draw);document.getElementById("dateFrom").addEventListener("change",draw);document.getElementById("dateTo").addEventListener("change",draw);document.getElementById("clearDates").addEventListener("click",()=>{document.getElementById("dateFrom").value="";document.getElementById("dateTo").value="";draw()});document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelector(".filter.active")?.classList.remove("active");b.classList.add("active");cat=b.dataset.cat;draw()});load();
-</script></body></html>
 
-
-/* Sakura pink light sweep around each exam card on hover */
-@property --sakura-border-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-.card::before{
-  content:""!important;
-  display:block!important;
-  position:absolute;
-  inset:0;
-  z-index:12;
-  padding:2px;
-  border-radius:inherit;
-  pointer-events:none;
-  opacity:0;
-  background:conic-gradient(
-    from var(--sakura-border-angle),
-    transparent 0deg 270deg,
-    rgba(249,168,212,.35) 292deg,
-    #f9a8d4 310deg,
-    #ec4899 326deg,
-    #fbcfe8 337deg,
-    transparent 355deg 360deg
-  );
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;
-  mask-composite:exclude;
-  transition:opacity .25s ease;
-}
-.card:hover::before,.card:focus-within::before{
-  opacity:1;
-  animation:sakura-border-travel 2.8s linear infinite;
-}
-@keyframes sakura-border-travel{
-  to{--sakura-border-angle:360deg}
-}
-@media(prefers-reduced-motion:reduce){
-  .card:hover::before,.card:focus-within::before{
-    animation:none;
-    opacity:.8;
-  }
-}
-
-
-/* FIX: Safari-safe pink light traveling around exam cards */
+/* Sakura Night: visible pink highlight travels around each exam card on hover.
+   Kept inside the document stylesheet so browsers actually apply it. */
 .card::before{
   content:""!important;
   display:block!important;
@@ -463,50 +414,60 @@ function draw(){let q=document.getElementById("search").value.toLowerCase().trim
   inset:0!important;
   z-index:20!important;
   box-sizing:border-box!important;
-  border:2px solid transparent!important;
+  border:2px solid rgba(249,168,212,.10)!important;
   border-radius:inherit!important;
   padding:0!important;
   pointer-events:none!important;
-  opacity:0;
+  opacity:0!important;
   background:none!important;
   -webkit-mask:none!important;
   mask:none!important;
-  box-shadow:none;
+  box-shadow:none!important;
 }
-.card:hover::before,.card:focus-within::before{
-  opacity:1;
-  animation:sakura-edge-lap 2.4s linear infinite!important;
+.card:hover::before,
+.card:focus-within::before{
+  opacity:1!important;
+  animation:sakura-card-border-lap 2.2s linear infinite!important;
 }
-@keyframes sakura-edge-lap{
+@keyframes sakura-card-border-lap{
   0%,100%{
-    border-top-color:#f9a8d4!important;
+    border-top-color:#ff8fc8!important;
     border-right-color:rgba(249,168,212,.12)!important;
     border-bottom-color:rgba(249,168,212,.12)!important;
     border-left-color:rgba(249,168,212,.12)!important;
-    box-shadow:0 -2px 12px rgba(236,72,153,.42),inset 0 2px 8px rgba(236,72,153,.08);
+    box-shadow:0 -2px 13px rgba(236,72,153,.62),inset 0 2px 8px rgba(236,72,153,.10);
   }
   25%{
     border-top-color:rgba(249,168,212,.12)!important;
-    border-right-color:#f9a8d4!important;
+    border-right-color:#ff8fc8!important;
     border-bottom-color:rgba(249,168,212,.12)!important;
     border-left-color:rgba(249,168,212,.12)!important;
-    box-shadow:2px 0 12px rgba(236,72,153,.42),inset -2px 0 8px rgba(236,72,153,.08);
+    box-shadow:2px 0 13px rgba(236,72,153,.62),inset -2px 0 8px rgba(236,72,153,.10);
   }
   50%{
     border-top-color:rgba(249,168,212,.12)!important;
     border-right-color:rgba(249,168,212,.12)!important;
-    border-bottom-color:#f9a8d4!important;
+    border-bottom-color:#ff8fc8!important;
     border-left-color:rgba(249,168,212,.12)!important;
-    box-shadow:0 2px 12px rgba(236,72,153,.42),inset 0 -2px 8px rgba(236,72,153,.08);
+    box-shadow:0 2px 13px rgba(236,72,153,.62),inset 0 -2px 8px rgba(236,72,153,.10);
   }
   75%{
     border-top-color:rgba(249,168,212,.12)!important;
     border-right-color:rgba(249,168,212,.12)!important;
     border-bottom-color:rgba(249,168,212,.12)!important;
-    border-left-color:#f9a8d4!important;
-    box-shadow:-2px 0 12px rgba(236,72,153,.42),inset 2px 0 8px rgba(236,72,153,.08);
+    border-left-color:#ff8fc8!important;
+    box-shadow:-2px 0 13px rgba(236,72,153,.62),inset 2px 0 8px rgba(236,72,153,.10);
   }
 }
 @media(prefers-reduced-motion:reduce){
- .card:hover::before,.card:focus-within::before{animation:none!important;opacity:.85}
+  .card:hover::before,.card:focus-within::before{
+    animation:none!important;
+    opacity:1!important;
+    border-color:#ff8fc8!important;
+    box-shadow:0 0 12px rgba(236,72,153,.4)!important;
+  }
 }
+</style></head><body><header class="top"><div><div class="brand">Luyện thi </div><div class="tag">Học tốt hôm nay – Vững vàng nghiệp vụ ngày mai!</div></div><nav class="nav"><a class="active" href="index.html">▣ Thư viện đề thi</a><a href="quiz.html">▤ Luyện thi</a></nav></header><main><section class="hero"><div class="art">📚</div><div><div class="eyebrow">Hệ thống ôn luyện</div><h1>Thư viện đề thi</h1><p>Tổng hợp các bộ đề thi, giúp bạn ôn luyện hiệu quả</p><input id="search" class="search" placeholder="⌕  Tìm kiếm bộ đề thi... (ví dụ: tín dụng, nghiệp vụ, 2026)"></div></section><div class="filters"><button class="filter active" data-cat="all">▦ Tất cả</button><button class="filter" data-cat="Đề thi tổng hợp">▤ Đề thi tổng hợp</button><button class="filter" data-cat="Nghiệp vụ tín dụng">♧ Nghiệp vụ tín dụng</button><button class="filter" data-cat="Chuyên đề khác">★ Chuyên đề khác</button></div><div class="date-filters"><span class="date-label">Lọc ngày đăng:</span><label>Từ ngày <input id="dateFrom" type="date" aria-label="Từ ngày đăng"></label><label>Đến ngày <input id="dateTo" type="date" aria-label="Đến ngày đăng"></label><button id="clearDates" type="button">Xóa lọc ngày</button></div><div class="head"><div><h2>Danh sách bộ đề</h2><p>Chọn bộ đề bạn muốn ôn luyện</p></div><span id="count"></span></div><section id="cards" class="cards"><div class="empty">Đang tải thư viện đề thi…</div></section><div class="note">💡 Mỗi bộ đề có dữ liệu và tiến độ riêng. Khu vực quản trị dành cho người được cấp quyền.</div></main><footer>Học tập hôm nay – Thành công ngày mai　 ·　 <a href="admin.html">Quản trị hệ thống</a></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");let exams=[],cat="all";const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));function sakuraMarkup(){return '<div class="sakura-rain" aria-hidden="true">'+Array.from({length:18},(_,i)=>{const x=18+((i*37)%78),delay=-((i*1.73)%8.5).toFixed(2),duration=(5.8+((i*13)%29)/10).toFixed(2),drift=(-34+((i*23)%69))+'px',size=(11+((i*7)%7))+'px',rot=(-90+((i*47)%180))+'deg';return '<span style="--x:'+x+'%;--delay:'+delay+'s;--duration:'+duration+'s;--drift:'+drift+';--size:'+size+';--rot:'+rot+'">🌸</span>'}).join('')+'</div>'}
+function draw(){let q=document.getElementById("search").value.toLowerCase().trim(),from=document.getElementById("dateFrom").value,to=document.getElementById("dateTo").value,a=exams.filter(e=>{let day=e.created_at?new Date(e.created_at).toLocaleDateString("sv-SE"):"";return(cat==="all"||e.category===cat)&&[e.title,e.description,e.category,e.slug].join(" ").toLowerCase().includes(q)&&(!from||(day&&day>=from))&&(!to||(day&&day<=to))});document.getElementById("count").textContent=a.length+" bộ đề";document.getElementById("cards").innerHTML=a.length?a.map(e=>{let main=e.slug==="nhcsxh-2026-bo-de-chinh";return '<article class="card '+(main?'primary':'')+(e.is_pinned?' is-pinned':'')+'">'+sakuraMarkup()+(e.is_pinned?'<span class="pin-badge">📌 ĐÃ GHIM</span>':'')+'<div class="ctop" style="background-image:linear-gradient(90deg,rgba(3,58,42,.58),rgba(3,58,42,.08)),url(&quot;'+(e.cover_image||"https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1000&q=85")+'&quot;);background-position:center;background-size:cover"><div class="ico">'+(main?'☷':'🎁')+'</div><span class="status">'+(main?'🟢 Đang sử dụng':e.status==="important"?'⭐ Quan trọng':e.status==="active"?'🟢 Đang sử dụng':e.status==="published"?'🚀 Đã xuất bản':'📝 Bản nháp')+'</span></div><span class="posted-at">Đăng: '+(e.created_at?new Date(e.created_at).toLocaleDateString("vi-VN"):'Chưa rõ ngày')+'</span><h3>'+esc(e.title)+'</h3><p>'+esc(e.description||"Bộ câu hỏi luyện tập")+'</p><div class="meta">▥ '+Number(e.question_count||0)+' câu hỏi · '+esc(e.category||"Tổng hợp")+'</div><a class="open" href="'+(main?'quiz.html':'exam.html?slug='+encodeURIComponent(e.slug))+'">▶　Vào luyện thi</a></article>'}).join(""):'<div class="empty">Không tìm thấy bộ đề phù hợp.</div>'}async function load(){let {data,error}=await db.from("exams").select("id,slug,title,description,category,question_count,status,sort_order,created_at,cover_image,is_pinned").neq("status","draft").order("is_pinned",{ascending:false}).order("sort_order").order("created_at");if(error){document.getElementById("cards").innerHTML='<div class="empty">Không tải được thư viện đề thi. Hãy tải lại trang.</div>';console.error(error);return}exams=data||[];const setting=await db.from("site_settings").select("setting_value").eq("setting_key","homepage_cover_url").maybeSingle();if(!setting.error&&setting.data?.setting_value)document.querySelector(".hero").style.setProperty("--homepage-cover",'url("'+setting.data.setting_value+'")');draw()}document.getElementById("search").addEventListener("input",draw);document.getElementById("dateFrom").addEventListener("change",draw);document.getElementById("dateTo").addEventListener("change",draw);document.getElementById("clearDates").addEventListener("click",()=>{document.getElementById("dateFrom").value="";document.getElementById("dateTo").value="";draw()});document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelector(".filter.active")?.classList.remove("active");b.classList.add("active");cat=b.dataset.cat;draw()});load();
+</script></body></html>

@@ -3612,6 +3612,8 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
 
     function setViewMode(mode) {
       state.viewMode = mode;
+      // Explicitly opening the general "Làm từng câu" tab uses its own progress store.
+      if (mode === `single`) state.practiceMode = `general`;
       render();
       persistState();
     }

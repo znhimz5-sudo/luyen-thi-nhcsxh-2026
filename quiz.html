@@ -3168,8 +3168,19 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       shuffleOrder: [],
       currentId: 1,
       answers: {},
-      flagged: {}
+      flagged: {},
+      topicAnswers: {},
+      topicFlagged: {},
+      practiceMode: `general`
     };
+
+    function getCurrentAnswers() {
+      return state.practiceMode === `topic` ? state.topicAnswers : state.answers;
+    }
+
+    function getCurrentFlagged() {
+      return state.practiceMode === `topic` ? state.topicFlagged : state.flagged;
+    }
 
     function getFilteredQuestions() {
       let list = QUESTIONS.slice();
@@ -3177,13 +3188,13 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         list = list.filter(function(item) { return item.topic === state.topic; });
       }
       if (state.filter === `unanswered`) {
-        list = list.filter(function(item) { return state.answers[item.id] === undefined; });
+        list = list.filter(function(item) { return getCurrentAnswers()[item.id] === undefined; });
       } else if (state.filter === `correct`) {
-        list = list.filter(function(item) { return state.answers[item.id] === item.ans; });
+        list = list.filter(function(item) { return getCurrentAnswers()[item.id] === item.ans; });
       } else if (state.filter === `wrong`) {
-        list = list.filter(function(item) { return state.answers[item.id] !== undefined && state.answers[item.id] !== item.ans; });
+        list = list.filter(function(item) { return getCurrentAnswers()[item.id] !== undefined && getCurrentAnswers()[item.id] !== item.ans; });
       } else if (state.filter === `flagged`) {
-        list = list.filter(function(item) { return Boolean(state.flagged[item.id]); });
+        list = list.filter(function(item) { return Boolean(getCurrentFlagged()[item.id]); });
       }
       const qTerm = (state.search || ``).trim().toLowerCase();
       if (qTerm) {
@@ -3236,13 +3247,13 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       let wrong = 0;
       let flaggedCount = 0;
       QUESTIONS.forEach(function(q) {
-        const ans = state.answers[q.id];
+        const ans = getCurrentAnswers()[q.id];
         if (ans !== undefined) {
           answered++;
           if (ans === q.ans) correct++;
           else wrong++;
         }
-        if (state.flagged[q.id]) flaggedCount++;
+        if (getCurrentFlagged()[q.id]) flaggedCount++;
       });
       const total = QUESTIONS.length;
       const pctDone = total ? Math.round((answered / total) * 100) : 0;
@@ -3264,10 +3275,10 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
     }
 
     function renderQuestionCard(item, posIndex, totalFiltered, isSingleMode) {
-      const userAns = state.answers[item.id];
+      const userAns = getCurrentAnswers()[item.id];
       const isAnswered = userAns !== undefined;
       const isCorrect = isAnswered && userAns === item.ans;
-      const isFlagged = Boolean(state.flagged[item.id]);
+      const isFlagged = Boolean(getCurrentFlagged()[item.id]);
       const letters = [`A`, `B`, `C`, `D`];
 
       let optsHtml = `<div class="options-list">`;
@@ -3405,13 +3416,13 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       if (navGrid) {
         let navHtml = ``;
         filtered.forEach(function(item) {
-          const ans = state.answers[item.id];
+          const ans = getCurrentAnswers()[item.id];
           let cls = `nav-cell`;
           if (item.id === state.currentId && state.viewMode === `single`) cls += ` is-current`;
           if (ans !== undefined) {
             cls += (ans === item.ans) ? ` is-correct` : ` is-wrong`;
           }
-          if (state.flagged[item.id]) cls += ` is-flagged`;
+          if (getCurrentFlagged()[item.id]) cls += ` is-flagged`;
           navHtml += `<button type="button" class="` + cls + `" onclick="goToQuestion(` + item.id + `)">` + item.id + `</button>`;
         });
         navGrid.innerHTML = navHtml;
@@ -3442,7 +3453,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         let right = 0;
         let wrong = 0;
         items.forEach(function(q) {
-          const a = state.answers[q.id];
+          const a = state.topicAnswers[q.id];
           if (a !== undefined) {
             done++;
             if (a === q.ans) right++;
@@ -3505,7 +3516,10 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         shuffleOrder: state.shuffleOrder,
         currentId: state.currentId,
         answers: state.answers,
-        flagged: state.flagged
+        flagged: state.flagged,
+        topicAnswers: state.topicAnswers,
+        topicFlagged: state.topicFlagged,
+        practiceMode: state.practiceMode
       };
     }
 
@@ -3529,22 +3543,24 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
     }
 
     function selectAnswer(qId, optIdx) {
-      if (state.answers[qId] !== undefined) return;
-      state.answers[qId] = optIdx;
+      const answers = getCurrentAnswers();
+      if (answers[qId] !== undefined) return;
+      answers[qId] = optIdx;
       state.currentId = qId;
       render();
       persistState();
     }
 
     function retryQuestion(qId) {
-      delete state.answers[qId];
+      delete getCurrentAnswers()[qId];
       render();
       persistState();
     }
 
     function toggleFlag(qId) {
-      if (state.flagged[qId]) delete state.flagged[qId];
-      else state.flagged[qId] = true;
+      const flagged = getCurrentFlagged();
+      if (flagged[qId]) delete flagged[qId];
+      else flagged[qId] = true;
       render();
       persistState();
     }
@@ -3614,8 +3630,8 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       if (!confirmed) return;
 
       topicQuestions.forEach(function(q) {
-        delete state.answers[q.id];
-        delete state.flagged[q.id];
+        delete state.topicAnswers[q.id];
+        delete state.topicFlagged[q.id];
       });
 
       render();
@@ -3626,6 +3642,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       state.topic = topicId;
       state.filter = `all`;
       state.viewMode = `single`;
+      state.practiceMode = `topic`;
       const selTopic = document.getElementById(`topic-select`);
       const selFilter = document.getElementById(`filter-select`);
       if (selTopic) selTopic.value = topicId;
@@ -3672,7 +3689,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
 
     function jumpFirstUnanswered() {
       const filtered = getFilteredQuestions();
-      const target = filtered.find(function(q) { return state.answers[q.id] === undefined; });
+      const target = filtered.find(function(q) { return getCurrentAnswers()[q.id] === undefined; });
       if (target) {
         state.currentId = target.id;
         if (state.viewMode === `stats` || state.viewMode === `partial`) state.viewMode = `single`;
@@ -3708,6 +3725,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       state.currentId = 1;
       state.answers = {};
       state.flagged = {};
+      state.practiceMode = `general`;
       const topicSelect = document.getElementById(`topic-select`);
       const filterSelect = document.getElementById(`filter-select`);
       const shuffleBtn = document.getElementById(`shuffle-btn`);
@@ -3722,11 +3740,11 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       const letters = [`A`, `B`, `C`, `D`];
       const rows = [[`Cau`, `Chuyen_de`, `Phuong_an_chon`, `Dap_an_dung`, `Ket_qua`, `Danh_dau`]];
       QUESTIONS.forEach(function(q) {
-        const u = state.answers[q.id];
+        const u = getCurrentAnswers()[q.id];
         const uStr = u !== undefined ? letters[u] : ``;
         const cStr = letters[q.ans];
         const res = u === undefined ? `Chua_lam` : (u === q.ans ? `Dung` : `Sai`);
-        const flg = state.flagged[q.id] ? `Co` : `Khong`;
+        const flg = getCurrentFlagged()[q.id] ? `Co` : `Khong`;
         rows.push([q.id, `"` + getTopicName(q.topic).replace(/"/g, `""`) + `"`, uStr, cStr, res, flg]);
       });
       const csvContent = `\uFEFF` + rows.map(function(r) { return r.join(`,`); }).join(`\n`);
@@ -3780,8 +3798,15 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         if (typeof saved.shuffle === `boolean`) state.shuffle = saved.shuffle;
         if (Array.isArray(saved.shuffleOrder)) state.shuffleOrder = saved.shuffleOrder;
         if (saved.currentId) state.currentId = saved.currentId;
-        if (saved.answers && typeof saved.answers === `object`) state.answers = saved.answers;
-        if (saved.flagged && typeof saved.flagged === `object`) state.flagged = saved.flagged;
+        // Migrate progress saved by older versions into the topic-progress store,
+        // so existing topic progress is preserved while the general tab can reset independently.
+        if (saved.topicAnswers && typeof saved.topicAnswers === `object`) state.topicAnswers = saved.topicAnswers;
+        else if (saved.answers && typeof saved.answers === `object`) state.topicAnswers = saved.answers;
+        if (saved.topicFlagged && typeof saved.topicFlagged === `object`) state.topicFlagged = saved.topicFlagged;
+        else if (saved.flagged && typeof saved.flagged === `object`) state.topicFlagged = saved.flagged;
+        if (saved.answers && typeof saved.answers === `object` && saved.topicAnswers) state.answers = saved.answers;
+        if (saved.flagged && typeof saved.flagged === `object` && saved.topicFlagged) state.flagged = saved.flagged;
+        if (saved.practiceMode === `topic` || saved.practiceMode === `general`) state.practiceMode = saved.practiceMode;
       }
 
       const selTopic = document.getElementById(`topic-select`);

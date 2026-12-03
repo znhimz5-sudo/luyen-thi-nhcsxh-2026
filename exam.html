@@ -923,6 +923,268 @@
     @media(max-width:960px){body.sample-exam .workspace{grid-template-columns:1fr}body.sample-exam .sidebar{display:grid;grid-template-columns:1fr 1fr}}
     @media(max-width:640px){body.sample-exam .page-grid{padding:12px;gap:14px}body.sample-exam .dossier-header{padding:18px;border-radius:18px}body.sample-exam .dossier-header::after{right:16px;font-size:48px}body.sample-exam .sidebar{display:flex}body.sample-exam .question-card{padding:16px}body.sample-exam .option-btn{padding:12px;grid-template-columns:1.8rem minmax(0,1fr)}body.sample-exam .option-btn .opt-status{grid-column:2}}
     @media(prefers-reduced-motion:reduce){body.sample-exam::before,body.sample-exam::after{animation:none}}
+
+    /* ===== Sakura Night theme — shared by every exam slug; visual-only ===== */
+    body.sakura-night {
+      color-scheme: dark;
+      --background: #090812;
+      --surface-container-low: rgba(23, 20, 38, .94);
+      --surface-container: #191528;
+      --surface-container-high: #252039;
+      --on-surface: #f4edf8;
+      --on-surface-variant: #b8acc8;
+      --outline: #e8b6dc;
+      --outline-variant: rgba(204, 151, 199, .24);
+      --primary: #d879b8;
+      --on-primary: #160d1c;
+      --primary-container: #f0b5d8;
+      --on-primary-container: #35142f;
+      --secondary: #d99acb;
+      --tertiary: #e7b7d8;
+      --positive: #68d5a3;
+      --positive-bg: rgba(43, 150, 107, .17);
+      --warning: #f2c77d;
+      --warning-bg: rgba(201, 145, 64, .16);
+      --error: #ff8299;
+      --error-bg: rgba(196, 63, 91, .17);
+      --focus: #f0a8d6;
+      background:
+        radial-gradient(ellipse at 12% 4%, rgba(148, 73, 142, .22), transparent 34rem),
+        radial-gradient(ellipse at 90% 18%, rgba(79, 61, 137, .24), transparent 32rem),
+        radial-gradient(ellipse at 52% 100%, rgba(108, 49, 100, .16), transparent 38rem),
+        linear-gradient(145deg, #090812 0%, #100d1d 48%, #0b0a16 100%);
+      background-attachment: fixed;
+      color: var(--on-surface);
+    }
+    body.sakura-night::before,
+    body.sakura-night::after {
+      content: "✿";
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      color: rgba(244, 159, 211, .12);
+      text-shadow: 0 0 28px rgba(230, 119, 190, .22);
+      line-height: 1;
+      font-family: Georgia, serif;
+      animation: sakuraNightDrift 18s ease-in-out infinite;
+    }
+    body.sakura-night::before { top: 13%; left: 2%; font-size: 116px; transform: rotate(-18deg); }
+    body.sakura-night::after { right: 3%; bottom: 9%; font-size: 154px; animation-delay: -8s; }
+    @keyframes sakuraNightDrift {
+      0%, 100% { translate: 0 0; rotate: -8deg; opacity: .45; }
+      50% { translate: 12px -18px; rotate: 10deg; opacity: .9; }
+    }
+    body.sakura-night .page-grid {
+      position: relative;
+      z-index: 1;
+      max-width: 1480px;
+      gap: 22px;
+      padding: clamp(14px, 2.4vw, 32px);
+      overflow: visible;
+    }
+    body.sakura-night .dossier-header {
+      position: relative;
+      overflow: hidden;
+      padding: 24px clamp(18px, 2.5vw, 32px);
+      border: 1px solid rgba(222, 147, 204, .27);
+      border-radius: 22px;
+      background: linear-gradient(120deg, rgba(31, 24, 47, .96), rgba(24, 20, 39, .92));
+      box-shadow: 0 18px 55px rgba(0, 0, 0, .32), inset 0 1px rgba(255,255,255,.04);
+    }
+    body.sakura-night .dossier-header::after {
+      content: "✧";
+      position: absolute;
+      top: 8px;
+      right: 28px;
+      color: rgba(238, 166, 215, .16);
+      font-size: 82px;
+      pointer-events: none;
+    }
+    body.sakura-night .dossier-bar { border-bottom: 1px solid var(--outline-variant); }
+    body.sakura-night .dossier-pill {
+      border: 1px solid rgba(238, 166, 215, .28);
+      border-radius: 999px;
+      background: rgba(205, 116, 179, .15);
+      color: #f2c5e3;
+      padding: 6px 12px;
+    }
+    body.sakura-night .title { color: #fff0fa; font-family: var(--font-body); font-weight: 800; letter-spacing: -.04em; }
+    body.sakura-night .standfirst { color: #cbb8d3; font-weight: 500; }
+    body.sakura-night .figure-card,
+    body.sakura-night .controls-panel,
+    body.sakura-night .question-card,
+    body.sakura-night .topic-table-wrap,
+    body.sakura-night .aside-box,
+    body.sakura-night .partial-card {
+      border: 1px solid rgba(206, 143, 194, .2);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(29, 25, 45, .96), rgba(20, 18, 33, .96));
+      color: var(--on-surface);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, .24), inset 0 1px rgba(255,255,255,.025);
+      backdrop-filter: blur(14px);
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    body.sakura-night .figure-card { position: relative; overflow: hidden; padding: 18px 20px; }
+    body.sakura-night .figure-card::before {
+      content: ""; position: absolute; inset: 0 auto 0 0; width: 3px;
+      background: linear-gradient(180deg, #f2a8d5, #9c78d7);
+    }
+    body.sakura-night .figure-card:hover,
+    body.sakura-night .aside-box:hover,
+    body.sakura-night .topic-table-wrap:hover {
+      transform: translateY(-3px);
+      border-color: rgba(239, 157, 210, .42);
+      box-shadow: 0 18px 42px rgba(0,0,0,.32), 0 0 24px rgba(196, 103, 173, .08);
+    }
+    body.sakura-night .figure-label,
+    body.sakura-night .dossier-meta,
+    body.sakura-night .figure-sub,
+    body.sakura-night .field-label,
+    body.sakura-night .legend-row,
+    body.sakura-night .footer-note { color: #b9acc8; }
+    body.sakura-night .figure-value { color: #f5d5eb; font-family: var(--font-body); font-weight: 800; }
+    body.sakura-night .figure-value.is-positive { color: #75dfb1; }
+    body.sakura-night .figure-value.is-error { color: #ff91a5; }
+    body.sakura-night .controls-panel { padding: 20px 22px; }
+    body.sakura-night .control-input,
+    body.sakura-night .control-select {
+      color: #f8eff8;
+      background: #151225;
+      border: 1px solid rgba(205, 151, 199, .28);
+      border-radius: 11px;
+    }
+    body.sakura-night .control-input::placeholder { color: #8f829e; }
+    body.sakura-night .control-input:hover,
+    body.sakura-night .control-select:hover { border-color: rgba(237, 163, 211, .6); background: #1b162d; }
+    body.sakura-night .control-input:focus,
+    body.sakura-night .control-select:focus {
+      outline: 0; border-color: #e69acb;
+      box-shadow: 0 0 0 3px rgba(220, 126, 190, .16);
+    }
+    body.sakura-night .btn,
+    body.sakura-night .seg-btn,
+    body.sakura-night .bookmark-btn,
+    body.sakura-night .nav-cell {
+      border-radius: 11px;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+    }
+    body.sakura-night .btn-primary {
+      color: #1d1020;
+      border-color: transparent;
+      background: linear-gradient(135deg, #f0b0d8, #c978b8 58%, #a77bd3);
+      box-shadow: 0 6px 18px rgba(190, 105, 173, .18);
+    }
+    body.sakura-night .btn-primary:hover:not(:disabled) {
+      color: #180e1b;
+      background: linear-gradient(135deg, #f8c7e5, #db8bc8 58%, #b48be0);
+    }
+    body.sakura-night .btn-secondary,
+    body.sakura-night .bookmark-btn {
+      color: #eaddeb;
+      background: #211b31;
+      border-color: rgba(205, 151, 199, .25);
+    }
+    body.sakura-night .btn-secondary:hover:not(:disabled),
+    body.sakura-night .bookmark-btn:hover { background: #30243e; border-color: rgba(239, 164, 212, .5); }
+    body.sakura-night .btn-gold {
+      color: #382417;
+      background: linear-gradient(135deg, #f2d49b, #dba968);
+    }
+    body.sakura-night .btn-danger-outline { color: #ff9aaa; background: #211722; border-color: rgba(255,130,153,.35); }
+    body.sakura-night .seg-btn { color: #d9cadd; background: #1c172b; border-color: rgba(205,151,199,.22); }
+    body.sakura-night .seg-btn[aria-pressed="true"] {
+      color: #fff0fa;
+      background: linear-gradient(135deg, #59365f, #8d4f83);
+      border-color: #d58bc0;
+      box-shadow: 0 6px 18px rgba(194, 108, 177, .18);
+    }
+    body.sakura-night .workspace { grid-template-columns: minmax(0, 2.35fr) minmax(280px, .9fr); gap: 22px; }
+    body.sakura-night .question-card { padding: clamp(18px, 2.4vw, 30px); gap: 20px; }
+    body.sakura-night .q-header { border-bottom: 1px solid var(--outline-variant); }
+    body.sakura-night .q-index-badge {
+      border-radius: 9px; padding: 7px 12px;
+      color: #241329; background: linear-gradient(135deg, #f0b4da, #bb83d6);
+    }
+    body.sakura-night .topic-tag {
+      border-radius: 999px; padding: 5px 10px;
+      color: #f2c9e4; background: rgba(210, 151, 93, .14);
+      border: 1px solid rgba(226, 176, 121, .22);
+    }
+    body.sakura-night .q-stem { color: #fff1fa; font-family: var(--font-body); font-weight: 750; }
+    body.sakura-night .option-btn {
+      color: #eee4f1;
+      border: 1px solid rgba(203, 151, 199, .22);
+      border-radius: 13px;
+      background: rgba(19, 16, 31, .86);
+      padding: 14px 16px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.12);
+      transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+    body.sakura-night .option-btn:hover:not(:disabled) {
+      color: #fff4fb;
+      background: #292039;
+      border-color: rgba(237, 157, 210, .58);
+      box-shadow: 0 8px 22px rgba(0,0,0,.22), inset 4px 0 0 #dc91c5;
+      transform: translateX(3px);
+    }
+    body.sakura-night .opt-letter { color: #f4cde6; background: #38263f; border-radius: 8px; }
+    body.sakura-night .option-btn.is-correct {
+      color: #bff3d9; background: rgba(36, 126, 88, .2); border-color: rgba(104, 213, 163, .65);
+      box-shadow: inset 4px 0 0 #68d5a3;
+    }
+    body.sakura-night .option-btn.is-correct .opt-letter { color: #09251a; background: #68d5a3; }
+    body.sakura-night .option-btn.is-correct .opt-status { color: #83e7b9; }
+    body.sakura-night .option-btn.is-wrong {
+      color: #ffd1d9; background: rgba(151, 43, 69, .2); border-color: rgba(255, 130, 153, .65);
+      box-shadow: inset 4px 0 0 #ff8299;
+    }
+    body.sakura-night .option-btn.is-wrong .opt-letter { color: #2c1018; background: #ff8299; }
+    body.sakura-night .option-btn.is-wrong .opt-status { color: #ff9aaa; }
+    body.sakura-night .explanation-box {
+      color: #eee2f1; border: 1px solid rgba(126, 190, 157, .2);
+      border-radius: 15px; background: linear-gradient(135deg, rgba(38, 71, 61, .25), rgba(28, 25, 44, .92));
+    }
+    body.sakura-night .exp-heading { color: #e6a8d2; }
+    body.sakura-night .exp-body { color: #e9dfed; }
+    body.sakura-night .exp-citation { color: #e8c7e2; background: rgba(15, 13, 25, .65); border-left-color: #d88cbe; }
+    body.sakura-night .exp-note-missing { color: #b9acc8; }
+    body.sakura-night .verdict-badge.is-correct { color: #8be6b9; background: rgba(43,150,107,.18); }
+    body.sakura-night .verdict-badge.is-wrong { color: #ff9aaa; background: rgba(196,63,91,.18); }
+    body.sakura-night .aside-title { color: #f1c6e4; font-family: var(--font-body); }
+    body.sakura-night .nav-cell { color: #e9ddec; background: #171326; border-color: rgba(205,151,199,.23); }
+    body.sakura-night .nav-cell:hover { transform: translateY(-2px); border-color: #d98fc2; box-shadow: 0 5px 14px rgba(0,0,0,.25); }
+    body.sakura-night .nav-cell.is-current { color: #fff1fa; background: #49304f; box-shadow: 0 0 0 2px #e3a1cf; }
+    body.sakura-night .nav-cell.is-correct { color: #8ce4b8; background: rgba(43,150,107,.2); border-color: #58bd91; }
+    body.sakura-night .nav-cell.is-wrong { color: #ff9aaa; background: rgba(196,63,91,.2); border-color: #e9788f; }
+    body.sakura-night .nav-cell.is-flagged::after { background: #f2c77d; }
+    body.sakura-night .legend-swatch { background: #201a30; border-color: rgba(205,151,199,.25); }
+    body.sakura-night .legend-swatch.c { background: rgba(43,150,107,.2); border-color: #58bd91; }
+    body.sakura-night .legend-swatch.w { background: rgba(196,63,91,.2); border-color: #e9788f; }
+    body.sakura-night .legend-swatch.f { background: #f2c77d; border-color: #d6a85e; }
+    body.sakura-night .progress-track { background: #30283d; border-radius: 999px; }
+    body.sakura-night .progress-fill { border-radius: 999px; background: linear-gradient(90deg, #b86cae, #f0a9d3); }
+    body.sakura-night table { color: #eadfed; }
+    body.sakura-night th { color: #f3c9e5; background: #241d34; }
+    body.sakura-night td { border-color: rgba(205,151,199,.18); }
+    body.sakura-night .empty-state { color: #eee4f1; background: rgba(25,21,40,.92); border-color: var(--outline-variant); }
+    body.sakura-night .footer-note { border-color: var(--outline-variant); }
+    body.sakura-night a { color: #efb4d9; }
+    body.sakura-night button:focus-visible,
+    body.sakura-night input:focus-visible,
+    body.sakura-night select:focus-visible { outline: 2px solid #efa9d4; outline-offset: 3px; }
+    @media (max-width: 960px) { body.sakura-night .workspace { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      body.sakura-night .page-grid { padding: 12px; gap: 14px; }
+      body.sakura-night .dossier-header { padding: 18px; border-radius: 18px; }
+      body.sakura-night .dossier-header::after { right: 14px; font-size: 52px; }
+      body.sakura-night .question-card { padding: 16px; }
+      body.sakura-night .option-btn { padding: 12px; grid-template-columns: 1.8rem minmax(0,1fr); }
+      body.sakura-night .option-btn .opt-status { grid-column: 2; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.sakura-night::before, body.sakura-night::after { animation: none; }
+    }
+
   </style>
 </head>
 <body>
@@ -1083,7 +1345,7 @@
   <script>
     const db = window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");
     const slug = new URLSearchParams(location.search).get("slug");
-    if (slug === "aaaa") document.body.classList.add("sample-exam");
+    document.body.classList.add("sakura-night");
     let examRecord = null;
     let TOPICS = [];
     let QUESTIONS = [];

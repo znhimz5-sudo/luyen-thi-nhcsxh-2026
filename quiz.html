@@ -3634,8 +3634,8 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         ? `<div class="q-footer">`
           + `<span class="dossier-meta">Hiển thị ` + (posIndex + 1) + ` / ` + totalFiltered + `</span>`
           + `<div class="btn-row">`
-          + `<button type="button" class="btn btn-secondary" ` + (posIndex <= 0 ? `disabled` : ``) + ` onclick="stepQuestion(-1)">← Câu trước</button>`
           + (isAnswered ? `<button type="button" class="btn btn-secondary" onclick="retryQuestion(` + item.id + `)" title="Làm lại câu này">↻ Làm lại</button>` : ``)
+          + `<button type="button" class="btn btn-secondary" ` + (posIndex <= 0 ? `disabled` : ``) + ` onclick="stepQuestion(-1)">← Câu trước</button>`
           + `<button type="button" class="btn btn-primary" ` + (posIndex >= totalFiltered - 1 ? `disabled` : ``) + ` onclick="stepQuestion(1)">Câu tiếp →</button>`
           + `</div></div>`
         : ``;

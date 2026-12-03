@@ -1975,6 +1975,61 @@
       .workspace { grid-template-columns: minmax(0, 1fr) !important; }
     }
 
+
+    /* Quick question navigation on phones after an answer is selected */
+    .mobile-question-nav { display: none; }
+    @media (max-width: 600px) {
+      .mobile-question-nav {
+        position: fixed;
+        left: 50%;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        z-index: 9997;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        min-width: 174px;
+        padding: 7px 10px;
+        border: 1px solid rgba(31,78,95,.18);
+        border-radius: 999px;
+        background: rgba(255,255,255,.96);
+        box-shadow: 0 5px 22px rgba(0,0,0,.2);
+        backdrop-filter: blur(10px);
+      }
+      .mobile-question-nav button {
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 50%;
+        background: #1f4e5f;
+        color: #fff;
+        font-size: 29px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .mobile-question-nav button:disabled {
+        background: #e7e5df;
+        color: #a6a39b;
+        cursor: not-allowed;
+      }
+      .mobile-question-nav .mobile-nav-count {
+        min-width: 46px;
+        color: #344b50;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+      }
+      body:has(.mobile-question-nav) { padding-bottom: 82px; }
+    }
+
   </style>
 </head>
 <body>
@@ -2312,6 +2367,13 @@
           + `</div></div>`
         : ``;
 
+      const mobileQuickNav = (isSingleMode && isAnswered)
+        ? `<div class="mobile-question-nav" role="group" aria-label="Chuyển câu hỏi">`
+          + `<button type="button" aria-label="Câu trước" ` + (posIndex <= 0 ? `disabled` : ``) + ` onclick="stepQuestion(-1)">‹</button>`
+          + `<span class="mobile-nav-count">` + (posIndex + 1) + ` / ` + totalFiltered + `</span>`
+          + `<button type="button" aria-label="Câu tiếp theo" ` + (posIndex >= totalFiltered - 1 ? `disabled` : ``) + ` onclick="stepQuestion(1)">›</button>`
+          + `</div>`
+        : ``;
       return `<article class="question-card" id="q-card-` + item.id + `">`
         + `<div class="q-header">`
         + `<div class="q-meta-left">`
@@ -2326,6 +2388,7 @@
         + optsHtml
         + expHtml
         + navFooter
+        + mobileQuickNav
         + `</article>`;
     }
 

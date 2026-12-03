@@ -2056,7 +2056,55 @@
       body:has(.mobile-question-nav) { padding-bottom: 82px; }
     }
 
-  </style>
+  
+    /* Clear answer feedback: green ring for the correct option, red ring for the selected wrong option */
+    .option-btn.is-correct {
+      border: 2px solid #20a66a !important;
+      background: color-mix(in srgb, #20a66a 10%, var(--surface-container-low)) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, #20a66a 20%, transparent),
+                  0 5px 16px color-mix(in srgb, #20a66a 12%, transparent) !important;
+      position: relative;
+    }
+    .option-btn.is-wrong {
+      border: 2px solid #e34d5b !important;
+      background: color-mix(in srgb, #e34d5b 9%, var(--surface-container-low)) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, #e34d5b 18%, transparent),
+                  0 5px 16px color-mix(in srgb, #e34d5b 11%, transparent) !important;
+      position: relative;
+    }
+    .option-btn.is-correct .opt-letter {
+      width: 2rem !important;
+      height: 2rem !important;
+      min-width: 2rem;
+      border-radius: 50% !important;
+      border: 2px solid #20a66a !important;
+      background: #20a66a !important;
+      color: #fff !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, #20a66a 18%, transparent);
+    }
+    .option-btn.is-wrong .opt-letter {
+      width: 2rem !important;
+      height: 2rem !important;
+      min-width: 2rem;
+      border-radius: 50% !important;
+      border: 2px solid #e34d5b !important;
+      background: #e34d5b !important;
+      color: #fff !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, #e34d5b 16%, transparent);
+    }
+    .option-btn.is-correct .opt-status { color: #168653 !important; }
+    .option-btn.is-wrong .opt-status { color: #d93648 !important; }
+    @media (prefers-reduced-motion: no-preference) {
+      .option-btn.is-correct, .option-btn.is-wrong {
+        animation: answer-feedback-in 220ms ease-out both;
+      }
+      @keyframes answer-feedback-in {
+        from { transform: scale(.992); }
+        to { transform: scale(1); }
+      }
+    }
+
+</style>
 </head>
 <body>
   <div class="page-grid">

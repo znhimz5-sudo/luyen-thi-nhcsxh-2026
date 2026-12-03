@@ -707,9 +707,9 @@ function wordToQuestions(paragraphs){
   // Sub-headings (a), b)...) and the answer section are intentionally excluded.
   // Word may store the leading section number as automatic numbering,
   // which paragraph.textContent omits. Detect by the heading's question-count suffix.
-  const heading=p.text.match(/^\\s*(?:\\d{1,2}\\.\\s*)?(.+?)\\s*\\((?:\\d+\\s*câu|câu\\s*\\d+\\s*[–-]\\s*\\d+)\\)\\s*$/i);
+  const heading=p.text.match(/^\s*(?:\d{1,2}\.\s*)?(.+?)\s*\((?:\d+\s*câu|câu\s*\d+\s*[–-]\s*\d+)\)\s*$/i);
   if(heading && heading[1]===heading[1].toLocaleUpperCase("vi-VN")){
-   activeTopic=heading[1].replace(/\\s+/g," ").trim();continue;
+   activeTopic=heading[1].replace(/\s+/g," ").trim();
   }
   const m=p.text.match(/^\s*(?:Câu|Cau)\s*(\d+)\s*[.:)\-]?\s*(.*)$/i);
   if(m&&!/^\s*(?:đáp án|đáp an)\b/i.test(m[2]||"")){

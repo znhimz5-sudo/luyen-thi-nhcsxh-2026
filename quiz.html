@@ -1190,7 +1190,6 @@
           <button type="button" class="seg-btn" id="mode-single" aria-pressed="true" onclick="setViewMode('single')">Làm từng câu</button>
           <button type="button" class="seg-btn" id="mode-list" aria-pressed="false" onclick="setViewMode('list')">Làm cả bộ đề</button>
           <button type="button" class="seg-btn" id="mode-stats" aria-pressed="false" onclick="setViewMode('stats')">Thống kê theo chuyên đề</button>
-          <button type="button" class="seg-btn" id="mode-partial" aria-pressed="false" onclick="setViewMode('partial')">Trích đoạn 181–200</button>
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-secondary btn-toggle" id="shuffle-btn" aria-pressed="false" onclick="toggleShuffle()">Xáo thứ tự: Tắt</button>
@@ -1255,18 +1254,6 @@
           <tbody id="topic-stats-body"></tbody>
         </table>
       </div>
-    </section>
-
-    <!-- Partial Excerpts View (181-200) -->
-    <section id="view-partial" class="topic-table-wrap hidden" aria-label="Các câu trích đoạn trong mục 11c và 12">
-      <div class="section-header-bar">
-        <h2 class="section-heading">Trích đoạn nguyên văn phần cuối (Câu 181–200)</h2>
-        <button type="button" class="btn btn-primary" onclick="setViewMode('single')">Quay lại làm bài</button>
-      </div>
-      <p class="exp-body">
-         <code>...</code>).
-      </p>
-      <div id="partial-list" class="list-stack"></div>
     </section>
 
     <footer class="footer-note">
@@ -3475,9 +3462,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       {"id":219,"topic":"t13","q":"Nếu tạo khoản vay có gắn tài sản bảo đảm, lúc gắn tài sản bảo đảm vào khoản vay cần mở ứng dụng nào:","opts":["Cần mở cả ứng dụng tài sản bảo đảm lẫn ứng dụng hạn mức (LIMITS)","Không cần mở ứng dụng tài sản bảo đảm","Mở ứng dụng tài sản bảo đảm"],"ans":1,"exp":"Tài liệu IDC.docx chỉ đánh dấu đáp án đúng bằng chữ màu đỏ, không cung cấp phần giải thích hoặc viện dẫn."}
     ];
 
-    const PARTIAL_EXCERPTS = [];
-
-    let state = {
+        let state = {
       topic: `all`,
       filter: `all`,
       search: ``,
@@ -3688,33 +3673,25 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
     }
 
     function render() {
+      if (state.viewMode === `partial`) state.viewMode = `single`;
       updateStats();
       const quizEl = document.getElementById(`view-quiz`);
       const statsEl = document.getElementById(`view-stats`);
-      const partialEl = document.getElementById(`view-partial`);
 
       const btnSingle = document.getElementById(`mode-single`);
       const btnList = document.getElementById(`mode-list`);
       const btnStats = document.getElementById(`mode-stats`);
-      const btnPartial = document.getElementById(`mode-partial`);
       if (btnSingle) btnSingle.setAttribute(`aria-pressed`, String(state.viewMode === `single`));
       if (btnList) btnList.setAttribute(`aria-pressed`, String(state.viewMode === `list`));
       if (btnStats) btnStats.setAttribute(`aria-pressed`, String(state.viewMode === `stats`));
-      if (btnPartial) btnPartial.setAttribute(`aria-pressed`, String(state.viewMode === `partial`));
 
       if (quizEl) quizEl.classList.toggle(`hidden`, state.viewMode !== `single` && state.viewMode !== `list`);
       if (statsEl) statsEl.classList.toggle(`hidden`, state.viewMode !== `stats`);
-      if (partialEl) partialEl.classList.toggle(`hidden`, state.viewMode !== `partial`);
 
       if (state.viewMode === `stats`) {
         renderTopicStats();
         return;
       }
-      if (state.viewMode === `partial`) {
-        renderPartialExcerpts();
-        return;
-      }
-
       const filtered = getFilteredQuestions();
       const stage = document.getElementById(`question-stage`);
       const navGrid = document.getElementById(`nav-grid`);
@@ -3806,30 +3783,6 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
           + `</tr>`;
       });
       tbody.innerHTML = html;
-    }
-
-    function renderPartialExcerpts() {
-      const container = document.getElementById(`partial-list`);
-      if (!container) return;
-      if (!PARTIAL_EXCERPTS.length) {
-        container.innerHTML = `<p class="exp-body">Không có trích đoạn nào.</p>`;
-        return;
-      }
-      let html = ``;
-      PARTIAL_EXCERPTS.forEach(function(p) {
-        html += `<article class="partial-card">`
-          + `<div class="q-meta-left">`
-          + `<span class="q-index-badge">Câu ` + p.id + `</span>`
-          + `<span class="topic-tag">` + escapeHtml(getTopicName(p.topic)) + `</span>`
-          + `<span class="topic-tag">Trích đoạn nguồn bị rút gọn</span>`
-          + `</div>`
-          + (p.qExcerpt ? `<p class="q-stem" style="font-size:1rem;">` + escapeHtml(p.qExcerpt) + `</p>` : `<p class="exp-note-missing">Phần đề bài ở Phần I bị rút gọn (<code>...</code>) trong bản trích nguồn.</p>`)
-          + (p.optsExcerpt ? `<p class="exp-body" style="font-size:0.9rem;"><strong>Phương án hiện có:</strong> ` + escapeHtml(p.optsExcerpt) + `</p>` : ``)
-          + (p.ansText ? `<div class="exp-citation"><strong>Đáp án (Phần II):</strong> ` + escapeHtml(p.ansText) + `</div>` : ``)
-          + (p.exp ? `<p class="exp-body">` + escapeHtml(p.exp) + `</p>` : ``)
-          + `</article>`;
-      });
-      container.innerHTML = html;
     }
 
     const LOCAL_PROGRESS_KEY = `xuanhieu2026luyenthi_progress_v1`;

@@ -2367,7 +2367,7 @@
           + `</div></div>`
         : ``;
 
-      const mobileQuickNav = (isSingleMode && isAnswered)
+      const mobileQuickNav = isSingleMode
         ? `<div class="mobile-question-nav" role="group" aria-label="Chuyển câu hỏi">`
           + `<button type="button" aria-label="Câu trước" ` + (posIndex <= 0 ? `disabled` : ``) + ` onclick="stepQuestion(-1)">‹</button>`
           + `<span class="mobile-nav-count">` + (posIndex + 1) + ` / ` + totalFiltered + `</span>`

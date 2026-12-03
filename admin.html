@@ -659,9 +659,12 @@ function showPreview(rows,source){
  stagedQuestions=rows;stagedSource=source;
  const bad=rows.filter(q=>!q.explanation||!q.citation);
  $("preview").classList.remove("hidden");
- $("previewSummary").textContent="Đã nhận diện "+rows.length+" câu từ "+source+". "+(bad.length?bad.length+" câu thiếu giải thích hoặc viện dẫn (cần kiểm tra nội dung).":"Các câu đều có giải thích và viện dẫn.")+(wordImportWarnings.length?" Cảnh báo đáp án: "+wordImportWarnings.join(" | "):"");
+ const topicCounts=new Map();
+ rows.forEach(q=>{const name=String(q.topic||"").trim()||"Chưa phân loại";topicCounts.set(name,(topicCounts.get(name)||0)+1)});
+ const topicSummary=[...topicCounts.entries()].map(([name,count])=>name+": "+count+" câu").join(" · ");
+ $("previewSummary").textContent="Đã nhận diện "+rows.length+" câu từ "+source+". "+topicCounts.size+" nhóm chuyên đề. "+topicSummary+". "+(bad.length?bad.length+" câu thiếu giải thích hoặc viện dẫn (cần kiểm tra nội dung).":"Các câu đều có giải thích và viện dẫn.")+(wordImportWarnings.length?" Cảnh báo: "+wordImportWarnings.join(" | "):"");
  $("previewErrors").innerHTML=bad.length?'<div class="msg err">Cần kiểm tra '+bad.length+' câu thiếu giải thích hoặc viện dẫn. Bạn vẫn có thể đăng nếu tài liệu gốc không có các phần này.</div>':"";
- $("previewRows").innerHTML=rows.map(q=>'<article style="padding:12px 0;border-bottom:1px solid #e6eee9"><b>Câu '+q.question_number+'. '+escHtml(q.question_text)+'</b><div style="margin:8px 0">'+q.options.map((o,i)=>'<div style="padding:3px 8px;'+(i===q.correct_option?'color:#d12b2b;font-weight:700;background:#fff3f2;border-radius:5px':'')+'">'+ "ABCD"[i]+'. '+escHtml(o)+(i===q.correct_option?'　✓ Đáp án đúng':'')+'</div>').join("")+'</div><div class="muted">Giải thích: '+escHtml(q.explanation||"Chưa có")+'<br>Viện dẫn: '+escHtml(q.citation||"Chưa có")+'</div></article>').join("");
+ $("previewRows").innerHTML=rows.map(q=>'<article style="padding:12px 0;border-bottom:1px solid #e6eee9"><div class="muted" style="margin-bottom:5px;font-weight:700;color:#3157bd">Chuyên đề: '+escHtml(q.topic||"CHƯA PHÂN LOẠI")+'</div><b>Câu '+q.question_number+'. '+escHtml(q.question_text)+'</b><div style="margin:8px 0">'+q.options.map((o,i)=>'<div style="padding:3px 8px;'+(i===q.correct_option?'color:#d12b2b;font-weight:700;background:#fff3f2;border-radius:5px':'')+'">'+ "ABCD"[i]+'. '+escHtml(o)+(i===q.correct_option?'　✓ Đáp án đúng':'')+'</div>').join("")+'</div><div class="muted">Giải thích: '+escHtml(q.explanation||"Chưa có")+'<br>Viện dẫn: '+escHtml(q.citation||"Chưa có")+'</div></article>').join("");
  $("confirmImport").disabled=!$("targetExam").value||!rows.length;
  $("importMsg").textContent="Bản xem trước chưa được lưu vào cơ sở dữ liệu.";
 }
@@ -698,12 +701,16 @@ function wordToQuestions(paragraphs){
   if(m){activeNo=Number(m[1]);answerKey.set(activeNo,"ABCD".indexOf(m[2].toUpperCase()));answerDetails.set(activeNo,{explanation:"",citation:""});continue;}
   if(activeNo!==null&&!/^\s*\d+\./.test(p.text)){const d=answerDetails.get(activeNo);if(d){const cm=p.text.match(/(?:Viện dẫn|Căn cứ)(?:\s*[:：]\s*|\s+)(.*)$/i);if(cm){const before=p.text.slice(0,cm.index).trim();if(before)d.explanation+=(d.explanation?"\n":"")+before;d.citation+=(d.citation?"\n":"")+cm[1].trim();}else d.explanation+=(d.explanation?"\n":"")+p.text.trim();}}
  }
- const blocks=[];let cur=null;
+ const blocks=[];let cur=null,activeTopic="";
  for(const p of partI){
+  // Topic headings in the question section carry a numbered title and a question count/range.
+  // Sub-headings (a), b)...) and the answer section are intentionally excluded.
+  const heading=p.text.match(/^\s*(\d{1,2})\.\s+(.+?)\s*\((?:\d+\s*câu|câu\s*\d+\s*[–-]\s*\d+)\)\s*$/i);
+  if(heading){activeTopic=heading[2].replace(/\s+/g," ").trim();continue;}
   const m=p.text.match(/^\s*(?:Câu|Cau)\s*(\d+)\s*[.:)\-]?\s*(.*)$/i);
   if(m&&!/^\s*(?:đáp án|đáp an)\b/i.test(m[2]||"")){
    if(cur)blocks.push(cur);
-   cur={number:Number(m[1]),parts:[],options:["","","",""],reds:[false,false,false,false],explanation:[],citation:[],topic:""};
+   cur={number:Number(m[1]),parts:[],options:["","","",""],reds:[false,false,false,false],explanation:[],citation:[],topic:activeTopic};
    if(m[2])cur.parts.push({text:m[2],red:p.red});
    continue;
   }
@@ -739,6 +746,10 @@ function wordToQuestions(paragraphs){
   const detail=answerDetails.get(b.number)||{explanation:"",citation:""};
   return {question_number:b.number,topic:b.topic,question_text:question.join("\n"),options:b.options,correct_option:answer,explanation:(b.explanation.join("\n").trim()||detail.explanation),citation:(b.citation.join("\n").trim()||detail.citation),source_excerpt:""};
  });
+ const unclassified=rows.filter(q=>!String(q.topic||"").trim()).map(q=>q.question_number);
+ if(unclassified.length)wordImportWarnings.push("Chưa nhận diện được chuyên đề cho các câu: "+unclassified.join(", ")+". Vui lòng kiểm tra tiêu đề chuyên đề trong file Word.");
+ const topicCounts=new Map();rows.forEach(q=>topicCounts.set(q.topic,(topicCounts.get(q.topic)||0)+1));
+ if(topicCounts.size>1)wordImportWarnings.push("Đã tự phân loại thành "+topicCounts.size+" chuyên đề: "+[...topicCounts.entries()].map(([name,count])=>name+" ("+count+" câu)").join("; "));
  const missing=blocks.filter(b=>!answerKey.has(b.number)).map(b=>b.number);
  if(missing.length)wordImportWarnings.push("Không tìm thấy đáp án Phần II cho các câu: "+missing.join(", ")+". Các câu này được lấy theo màu đỏ ở Phần I.");
  return rows;

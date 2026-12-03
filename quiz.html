@@ -2290,6 +2290,80 @@
       }
     }
 
+
+    /* Tablet and compact-phone layout: let the question index use the full row */
+    @media (max-width: 820px) {
+      .workspace,
+      body.midnight-glass .workspace,
+      body.cyber-neon .workspace,
+      body.snow-white .workspace,
+      body.aurora .workspace {
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100%;
+        min-width: 0;
+      }
+      .sidebar,
+      body.midnight-glass .sidebar,
+      body.cyber-neon .sidebar,
+      body.snow-white .sidebar,
+      body.aurora .sidebar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        gap: 12px !important;
+      }
+      .aside-box,
+      body.midnight-glass .aside-box,
+      body.cyber-neon .aside-box,
+      body.snow-white .aside-box,
+      body.aurora .aside-box {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+      .nav-grid,
+      body.midnight-glass .nav-grid,
+      body.cyber-neon .nav-grid,
+      body.snow-white .nav-grid,
+      body.aurora .nav-grid {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)) !important;
+        gap: 7px !important;
+        max-height: 340px !important;
+      }
+      .nav-cell,
+      body.midnight-glass .nav-cell,
+      body.cyber-neon .nav-cell,
+      body.snow-white .nav-cell,
+      body.aurora .nav-cell {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 40px !important;
+        box-sizing: border-box !important;
+      }
+    }
+    @media (max-width: 600px) {
+      .nav-grid,
+      body.midnight-glass .nav-grid,
+      body.cyber-neon .nav-grid,
+      body.snow-white .nav-grid,
+      body.aurora .nav-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+      }
+      .nav-cell,
+      body.midnight-glass .nav-cell,
+      body.cyber-neon .nav-cell,
+      body.snow-white .nav-cell,
+      body.aurora .nav-cell {
+        min-height: 38px !important;
+      }
+    }
+
 </style>
 </head>
 <body>

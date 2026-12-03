@@ -964,9 +964,10 @@ guard();
  const previewImport=(rows,source)=>{
   importRows=rows;
   el("preview").classList.remove("hidden");
-  el("previewSummary").textContent="Đã đọc "+rows.length+" câu từ "+source+". Vui lòng kiểm tra nội dung trước khi lưu.";
+  const topicCounts=new Map();rows.forEach(q=>{const t=q.topic||"Chưa phân loại";topicCounts.set(t,(topicCounts.get(t)||0)+1);});
+  el("previewSummary").textContent="Đã đọc "+rows.length+" câu từ "+source+". Nhận diện "+topicCounts.size+" chuyên đề: "+[...topicCounts].map(([name,count])=>name+" ("+count+" câu)").join("; ")+". Vui lòng kiểm tra trước khi lưu.";
   el("previewErrors").textContent="";
-  el("previewRows").innerHTML=rows.map(q=>'<article class="item"><b>Câu '+q.question_number+'. '+safeText(q.question_text)+'</b><div>'+q.options.map((o,i)=>'<p>'+("ABCD"[i])+'. '+safeText(o)+(i===q.correct_option?' ✓ Đáp án đúng':'')+'</p>').join("")+'</div><p>Giải thích: '+safeText(q.explanation||"Chưa có")+'</p><p>Viện dẫn: '+safeText(q.citation||"Chưa có")+'</p></article>').join("");
+  el("previewRows").innerHTML=rows.map(q=>'<article class="item"><p><b>Chuyên đề: '+safeText(q.topic||"CHƯA PHÂN LOẠI")+'</b></p><b>Câu '+q.question_number+'. '+safeText(q.question_text)+'</b><div>'+q.options.map((o,i)=>'<p>'+("ABCD"[i])+'. '+safeText(o)+(i===q.correct_option?' ✓ Đáp án đúng':'')+'</p>').join("")+'</div><p>Giải thích: '+safeText(q.explanation||"Chưa có")+'</p><p>Viện dẫn: '+safeText(q.citation||"Chưa có")+'</p></article>').join("");
   el("confirmImport").disabled=!el("targetExam").value;
   status("Bản xem trước chưa được lưu. Chọn bộ đề đích rồi xác nhận.");
  };
@@ -1005,12 +1006,22 @@ guard();
     else d.explanation+=(d.explanation?"\n":"")+p.text.trim();
    }
   }
-  const blocks=[];let cur=null;
+  const blocks=[];let cur=null,activeTopic="";
   for(const p of partI){
+   // Word may store the leading 1., 2., ... as automatic numbering, so it is absent from paragraph text.
+   // The source file marks topic headings with an uppercase title followed by "(N câu)".
+   const heading=p.text.match(/^\s*(?:\d{1,2}\.\s*)?(.+?)\s*\(\s*\d+\s*câu\s*\)\s*$/i);
+   if(heading){
+    const headingTitle=heading[1].replace(/\s+/g," ").trim();
+    if(headingTitle && headingTitle===headingTitle.toLocaleUpperCase("vi-VN")){
+     activeTopic=headingTitle;
+     continue;
+    }
+   }
    const m=p.text.match(/^\s*(?:Câu|Cau)\s*(\d+)\s*[.:)\-]?\s*(.*)$/i);
    if(m&&!/^\s*(?:đáp án|đáp an)\b/i.test(m[2]||"")){
     if(cur)blocks.push(cur);
-    cur={number:Number(m[1]),parts:[],options:["","","",""],reds:[false,false,false,false]};
+    cur={number:Number(m[1]),topic:activeTopic,parts:[],options:["","","",""],reds:[false,false,false,false]};
     if(m[2])cur.parts.push({text:m[2],red:p.red});
     continue;
    }
@@ -1039,7 +1050,7 @@ guard();
    else if(red.length===1)answer=red[0];
    else throw Error("Câu "+b.number+" không có đáp án trong Phần II và không có đúng một phương án màu đỏ.");
    const detail=answerDetails.get(b.number)||{explanation:"",citation:""};
-   return {question_number:b.number,topic:"",question_text:question.join("\n"),options:b.options,correct_option:answer,explanation:explanation.join("\n").trim()||detail.explanation,citation:citation.join("\n").trim()||detail.citation,source_excerpt:""};
+   return {question_number:b.number,topic:b.topic||"",question_text:question.join("\n"),options:b.options,correct_option:answer,explanation:explanation.join("\n").trim()||detail.explanation,citation:citation.join("\n").trim()||detail.citation,source_excerpt:""};
   });
   const missing=blocks.filter(b=>!answerKey.has(b.number)).map(b=>b.number);
   if(missing.length)warnings.push("Không tìm thấy đáp án Phần II cho câu: "+missing.join(", ")+". Các câu này được xác định từ màu đỏ ở Phần I.");

@@ -1232,6 +1232,32 @@
     body.snow-white .nav-cell{color:#34506f;background:#fff;border-color:#d8e4ef}
     body.midnight-glass .nav-cell.is-current,body.cyber-neon .nav-cell.is-current,body.aurora .nav-cell.is-current{color:var(--on-primary);background:var(--surface-container-high);border-color:var(--primary);box-shadow:0 0 0 2px rgba(110,190,255,.18)}
     body.snow-white .nav-cell.is-current{color:#174a83;background:#e7f1ff;border-color:#6d9ed3}
+
+    /* Giữ màu trạng thái đã trả lời trên mọi giao diện; không để style ô điều hướng ghi đè */
+    body.midnight-glass .nav-cell.is-correct,
+    body.cyber-neon .nav-cell.is-correct,
+    body.aurora .nav-cell.is-correct {
+      color: var(--positive);
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+    body.midnight-glass .nav-cell.is-wrong,
+    body.cyber-neon .nav-cell.is-wrong,
+    body.aurora .nav-cell.is-wrong {
+      color: var(--error);
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+    body.snow-white .nav-cell.is-correct {
+      color: #176b49;
+      background: #e2f5eb;
+      border-color: #48a878;
+    }
+    body.snow-white .nav-cell.is-wrong {
+      color: #a52e43;
+      background: #fde9ed;
+      border-color: #dc7183;
+    }
     body.midnight-glass .progress-track,body.cyber-neon .progress-track,body.aurora .progress-track{background:var(--surface-container-high);border-radius:999px}
     body.midnight-glass .progress-fill,body.cyber-neon .progress-fill,body.aurora .progress-fill{background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:999px}
     body.snow-white .progress-track{background:#e5edf6;border-radius:999px}

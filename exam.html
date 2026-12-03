@@ -2639,7 +2639,7 @@
       }
     }
 
-    (function setupBackToTop() {
+    document.addEventListener('DOMContentLoaded', function setupBackToTop() {
       const backToTop = document.getElementById('back-to-top');
       if (!backToTop) return;
       function updateBackToTop() {
@@ -2650,7 +2650,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       updateBackToTop();
-    })();
+    });
     initApp();
   </script>
   <button type="button" id="back-to-top" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang">

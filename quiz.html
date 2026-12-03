@@ -5183,12 +5183,24 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       const headers = { apikey: SUPABASE_KEY };
       try {
         const examResponse = await fetch(
-          SUPABASE_URL + "/rest/v1/exams?slug=eq.nhcsxh-2026-bo-de-chinh&status=eq.published&select=id&limit=1",
+          SUPABASE_URL + "/rest/v1/exams?slug=eq.nhcsxh-2026-bo-de-chinh&status=eq.published&select=id,theme&limit=1",
           { method: "GET", headers, cache: "no-store" }
         );
         if (!examResponse.ok) throw new Error("Không tải được bộ đề: HTTP " + examResponse.status);
         const exams = await examResponse.json();
         if (!Array.isArray(exams) || !exams.length || !exams[0].id) return 0;
+
+        // Áp dụng giao diện đã chọn trong Admin cho trang luyện thi chính.
+        const themeClasses = ["sakura-night", "midnight-glass", "cyber-neon", "snow-white", "aurora"];
+        document.body.classList.remove(...themeClasses);
+        const themeClass = {
+          sakura_night: "sakura-night",
+          midnight_glass: "midnight-glass",
+          cyber_neon: "cyber-neon",
+          snow_white: "snow-white",
+          aurora: "aurora"
+        }[String(exams[0].theme || "basic").trim()];
+        if (themeClass) document.body.classList.add(themeClass);
 
         const questionResponse = await fetch(
           SUPABASE_URL + "/rest/v1/questions?exam_id=eq." + encodeURIComponent(exams[0].id) + "&select=question_number,correct_option&correct_option=not.is.null",

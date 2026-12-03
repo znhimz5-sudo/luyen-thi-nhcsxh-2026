@@ -1345,7 +1345,6 @@
   <script>
     const db = window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");
     const slug = new URLSearchParams(location.search).get("slug");
-    document.body.classList.add("sakura-night");
     let examRecord = null;
     let TOPICS = [];
     let QUESTIONS = [];
@@ -1935,6 +1934,7 @@
         return;
       }
       examRecord = examData;
+      document.body.classList.toggle("sakura-night", examRecord.theme === "sakura_night");
       document.title = examRecord.title + " | Luyện thi Xuân Hiếu";
       document.getElementById("exam-title").textContent = examRecord.title;
       document.getElementById("exam-meta").textContent = (examRecord.category || "BỘ ĐỀ LUYỆN THI");

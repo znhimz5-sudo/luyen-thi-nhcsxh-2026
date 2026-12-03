@@ -1172,6 +1172,7 @@
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-secondary" id="shuffle-btn" onclick="toggleShuffle()">Xáo thứ tự: Tắt</button>
+          <button type="button" class="btn btn-secondary" id="explanation-btn" onclick="toggleExplanation()">Chú thích: Bật</button>
           <button type="button" class="btn btn-gold" onclick="jumpFirstUnanswered()">Tới câu chưa làm</button>
         </div>
       </div>
@@ -3466,7 +3467,8 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       flagged: {},
       topicAnswers: {},
       topicFlagged: {},
-      practiceMode: `general`
+      practiceMode: `general`,
+      showExplanation: true
     };
 
     function getCurrentAnswers() {
@@ -3598,7 +3600,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       optsHtml += `</div>`;
 
       let expHtml = ``;
-      if (isAnswered) {
+      if (isAnswered && state.showExplanation) {
         const vClass = isCorrect ? `is-correct` : `is-wrong`;
         const vLabel = isCorrect ? `Chính xác · Đáp án ` + letters[item.ans] : `Chưa đúng · Đáp án đúng là ` + letters[item.ans];
         let bodyContent = ``;
@@ -3822,7 +3824,8 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         flagged: state.flagged,
         topicAnswers: state.topicAnswers,
         topicFlagged: state.topicFlagged,
-        practiceMode: state.practiceMode
+        practiceMode: state.practiceMode,
+        showExplanation: state.showExplanation
       };
     }
 
@@ -3974,6 +3977,14 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       persistState();
     }
 
+    function toggleExplanation() {
+      state.showExplanation = !state.showExplanation;
+      const btn = document.getElementById(`explanation-btn`);
+      if (btn) btn.textContent = `Chú thích: ` + (state.showExplanation ? `Bật` : `Tắt`);
+      render();
+      persistState();
+    }
+
     function toggleShuffle() {
       state.shuffle = !state.shuffle;
       if (state.shuffle) {
@@ -4112,14 +4123,17 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         if (saved.answers && typeof saved.answers === `object` && saved.topicAnswers) state.answers = saved.answers;
         if (saved.flagged && typeof saved.flagged === `object` && saved.topicFlagged) state.flagged = saved.flagged;
         if (saved.practiceMode === `topic` || saved.practiceMode === `general`) state.practiceMode = saved.practiceMode;
+        if (typeof saved.showExplanation === `boolean`) state.showExplanation = saved.showExplanation;
       }
 
       const selTopic = document.getElementById(`topic-select`);
       const selFilter = document.getElementById(`filter-select`);
       const btnShuffle = document.getElementById(`shuffle-btn`);
+      const btnExplanation = document.getElementById(`explanation-btn`);
       if (selTopic) selTopic.value = state.topic;
       if (selFilter) selFilter.value = state.filter;
       if (btnShuffle) btnShuffle.textContent = `Xáo thứ tự: ` + (state.shuffle ? `Bật` : `Tắt`);
+      if (btnExplanation) btnExplanation.textContent = `Chú thích: ` + (state.showExplanation ? `Bật` : `Tắt`);
 
       render();
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {

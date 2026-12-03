@@ -368,6 +368,16 @@ input[type=file]::file-selector-button{color:#ffd5e9;background:#542044}
 @media(max-width:700px){.bar{background:rgba(17,10,25,.96)}}
 
 
+/* Compact question-number picker: show details only after selection */
+.answer-question-picker{padding:13px;border:1px solid rgba(244,174,218,.18);border-radius:12px;background:rgba(12,8,20,.55)}
+.answer-question-picker-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px;color:#fff0fa;font-size:13px}
+.answer-question-picker-head span{color:#f9a8d4;font-size:11px;font-weight:700}
+.answer-question-number-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px;max-height:220px;overflow-y:auto;padding:2px}
+.answer-question-number{min-height:36px;border:1px solid rgba(244,174,218,.17);border-radius:8px;background:rgba(255,255,255,.035);color:#e9d6e5;font-size:12px;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.answer-question-number:hover{border-color:rgba(249,168,212,.65);background:rgba(236,72,153,.13);transform:translateY(-1px)}
+.answer-question-number.selected{border-color:#f472b6;background:rgba(219,39,119,.24);color:#fff;box-shadow:0 0 0 1px rgba(244,114,182,.2),0 0 14px rgba(236,72,153,.12)}
+.answer-question-picker-hint{margin-top:10px;color:#c3aabd;font-size:11px}
+.answer-edit-detail{margin-top:12px}
 /* ===== Library answer correction tool ===== */
 .answer-editor{margin:18px 0 22px;padding:20px;border:1px solid rgba(244,174,218,.22);border-radius:16px;background:linear-gradient(145deg,rgba(72,31,69,.34),rgba(27,16,37,.72));box-shadow:inset 0 1px rgba(255,255,255,.035)}
 .answer-editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
@@ -907,22 +917,25 @@ guard();
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const say=(message,type="")=>{status.textContent=message;status.className="answer-editor-status"+(type?" "+type:"");};
  const optionLetter=n=>"ABCD"[Number(n)]||"—";
+ let selectedQuestionId="";
  function renderQuestions(){
   const term=search.value.trim().toLocaleLowerCase("vi");
   const rows=allQuestions.filter(q=>!term||String(q.question_number??"").includes(term)||String(q.question_text||"").toLocaleLowerCase("vi").includes(term));
-  if(!rows.length){list.innerHTML='<div class="answer-editor-empty">'+(allQuestions.length?"Không tìm thấy câu hỏi phù hợp.":"Bộ đề này chưa có câu hỏi.")+'</div>';return;}
-  list.innerHTML=rows.map(q=>{
-   const correct=Number(q.correct_option);
-   const options=Array.isArray(q.options)?q.options:[];
-   return '<article class="answer-edit-row" data-answer-row="'+esc(q.id)+'">'+
-    '<div class="answer-edit-row-top"><strong>Câu '+esc(q.question_number)+'.</strong><span class="answer-edit-number">Đáp án hiện tại: '+optionLetter(correct)+'</span></div>'+
-    '<div class="answer-edit-question">'+esc(q.question_text)+'</div>'+
-    '<div class="answer-edit-options">'+options.map((o,i)=>'<div class="answer-edit-option '+(i===correct?'is-current':'')+'"><b>'+optionLetter(i)+'.</b><span>'+esc(o)+'</span></div>').join("")+'</div>'+
-    '<div class="answer-edit-footer"><div class="answer-edit-select-wrap"><label for="answer-choice-'+esc(q.id)+'">Đáp án đúng mới</label><select id="answer-choice-'+esc(q.id)+'" data-answer-choice="'+esc(q.id)+'">'+options.map((o,i)=>'<option value="'+i+'" '+(i===correct?'selected':'')+'>'+optionLetter(i)+' — '+esc(o)+'</option>').join("")+'</select></div>'+
-    '<button type="button" class="btn answer-edit-save" data-answer-save="'+esc(q.id)+'">Lưu đáp án</button></div>'+
-    (q.explanation?'<div class="answer-edit-explanation">Giải thích hiện tại được giữ nguyên.</div>':"")+
-   '</article>';
-  }).join("");
+  if(!rows.length){selectedQuestionId="";list.innerHTML='<div class="answer-editor-empty">'+(allQuestions.length?"Không tìm thấy câu hỏi phù hợp.":"Bộ đề này chưa có câu hỏi.")+'</div>';return;}
+  if(!rows.some(q=>String(q.id)===String(selectedQuestionId)))selectedQuestionId="";
+  const selected=rows.find(q=>String(q.id)===String(selectedQuestionId));
+  const navigator='<div class="answer-question-picker"><div class="answer-question-picker-head"><strong>Danh sách câu hỏi</strong><span>'+rows.length+' / '+allQuestions.length+' câu</span></div><div class="answer-question-number-grid">'+rows.map(q=>'<button type="button" class="answer-question-number '+(String(q.id)===String(selectedQuestionId)?'selected':'')+'" data-answer-open="'+esc(q.id)+'" aria-label="Mở câu '+esc(q.question_number)+'">'+esc(q.question_number)+'</button>').join("")+'</div><div class="answer-question-picker-hint">Chọn số câu để mở nội dung và chỉnh đáp án. Chỉ câu đang chọn mới hiển thị chi tiết.</div></div>';
+  if(!selected){list.innerHTML=navigator+'<div class="answer-editor-empty">Chọn một số câu ở phía trên để mở câu hỏi cần sửa.</div>';return;}
+  const q=selected,correct=Number(q.correct_option),options=Array.isArray(q.options)?q.options:[];
+  const detail='<article class="answer-edit-row answer-edit-detail" data-answer-row="'+esc(q.id)+'">'+
+   '<div class="answer-edit-row-top"><strong>Đang chỉnh sửa: Câu '+esc(q.question_number)+'.</strong><span class="answer-edit-number">Đáp án hiện tại: '+optionLetter(correct)+'</span></div>'+
+   '<div class="answer-edit-question">'+esc(q.question_text)+'</div>'+
+   '<div class="answer-edit-options">'+options.map((o,i)=>'<div class="answer-edit-option '+(i===correct?'is-current':'')+'"><b>'+optionLetter(i)+'.</b><span>'+esc(o)+'</span></div>').join("")+'</div>'+
+   '<div class="answer-edit-footer"><div class="answer-edit-select-wrap"><label for="answer-choice-'+esc(q.id)+'">Đáp án đúng mới</label><select id="answer-choice-'+esc(q.id)+'" data-answer-choice="'+esc(q.id)+'">'+options.map((o,i)=>'<option value="'+i+'" '+(i===correct?'selected':'')+'>'+optionLetter(i)+' — '+esc(o)+'</option>').join("")+'</select></div>'+
+   '<button type="button" class="btn answer-edit-save" data-answer-save="'+esc(q.id)+'">Lưu đáp án</button></div>'+
+   (q.explanation?'<div class="answer-edit-explanation">Giải thích hiện tại được giữ nguyên.</div>':"")+
+  '</article>';
+  list.innerHTML=navigator+detail;
  }
  async function loadExams(){
   const {data,error}=await db.from("exams").select("id,title,status").order("created_at",{ascending:false});
@@ -952,6 +965,8 @@ guard();
  search.addEventListener("input",renderQuestions);
  $("answerReload")?.addEventListener("click",async()=>{if(!db)return;await loadExams();});
  list.addEventListener("click",async event=>{
+  const openButton=event.target.closest("[data-answer-open]");
+  if(openButton){selectedQuestionId=openButton.dataset.answerOpen;renderQuestions();return;}
   const button=event.target.closest("[data-answer-save]");if(!button)return;
   const questionId=button.dataset.answerSave;
   const select=document.querySelector('[data-answer-choice="'+CSS.escape(questionId)+'"]');

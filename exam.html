@@ -1321,7 +1321,431 @@
     }
     @media(prefers-reduced-motion:reduce){body.midnight-glass .question-card{animation:none}}
 
-  </style>
+  
+    /* ===== Shared layout refinement: Cyber Neon, Snow White, Aurora ===== */
+    body.cyber-neon, body.snow-white, body.aurora {
+      --space-xs: 6px;
+      --space-sm: 10px;
+      --space-md: 16px;
+      --space-lg: 22px;
+    }
+    body.cyber-neon .page-grid,
+    body.snow-white .page-grid,
+    body.aurora .page-grid {
+      width: min(100% - 40px, 1360px);
+      max-width: 1360px;
+      margin-inline: auto;
+      padding: 24px 0 40px;
+      gap: 20px;
+      overflow: visible;
+    }
+    body.cyber-neon .dossier-header,
+    body.snow-white .dossier-header,
+    body.aurora .dossier-header {
+      min-width: 0;
+      padding: 22px clamp(18px, 2.2vw, 28px) 24px;
+    }
+    body.cyber-neon .dossier-bar,
+    body.snow-white .dossier-bar,
+    body.aurora .dossier-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 18px;
+      padding-bottom: 14px;
+    }
+    body.cyber-neon .dossier-bar > a,
+    body.snow-white .dossier-bar > a,
+    body.aurora .dossier-bar > a {
+      justify-self: center;
+      white-space: nowrap;
+    }
+    body.cyber-neon #save-status,
+    body.snow-white #save-status,
+    body.aurora #save-status {
+      justify-self: end;
+      text-align: right;
+      line-height: 1.4;
+    }
+    body.cyber-neon .title,
+    body.snow-white .title,
+    body.aurora .title {
+      margin: 0 0 7px;
+      font-size: clamp(1.75rem, 2.8vw, 2.4rem);
+      line-height: 1.16;
+    }
+    body.cyber-neon .standfirst,
+    body.snow-white .standfirst,
+    body.aurora .standfirst {
+      max-width: 78ch;
+      margin-top: 8px;
+      line-height: 1.65;
+    }
+    body.cyber-neon .stats-grid,
+    body.snow-white .stats-grid,
+    body.aurora .stats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 14px;
+    }
+    body.cyber-neon .figure-card,
+    body.snow-white .figure-card,
+    body.aurora .figure-card {
+      min-width: 0;
+      min-height: 112px;
+      height: 100%;
+      padding: 17px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 7px;
+    }
+    body.cyber-neon .figure-label,
+    body.snow-white .figure-label,
+    body.aurora .figure-label { line-height: 1.4; }
+    body.cyber-neon .figure-value,
+    body.snow-white .figure-value,
+    body.aurora .figure-value {
+      font-size: clamp(1.2rem, 1.5vw, 1.5rem);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+    body.cyber-neon .figure-sub,
+    body.snow-white .figure-sub,
+    body.aurora .figure-sub { line-height: 1.45; }
+    body.cyber-neon .controls-panel,
+    body.snow-white .controls-panel,
+    body.aurora .controls-panel {
+      min-width: 0;
+      padding: 18px 20px;
+      gap: 15px;
+    }
+    body.cyber-neon .controls-row,
+    body.snow-white .controls-row,
+    body.aurora .controls-row {
+      grid-template-columns: minmax(210px, 1.5fr) minmax(150px, .9fr) minmax(180px, 1.1fr) auto;
+      align-items: end;
+      gap: 12px;
+    }
+    body.cyber-neon .controls-row > .field-group,
+    body.snow-white .controls-row > .field-group,
+    body.aurora .controls-row > .field-group { min-width: 0; }
+    body.cyber-neon .controls-row > .btn-row,
+    body.snow-white .controls-row > .btn-row,
+    body.aurora .controls-row > .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    body.cyber-neon .control-input,
+    body.cyber-neon .control-select,
+    body.snow-white .control-input,
+    body.snow-white .control-select,
+    body.aurora .control-input,
+    body.aurora .control-select {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 9px 12px;
+      font-size: .92rem;
+    }
+    body.cyber-neon .controls-row > .btn-row .btn,
+    body.snow-white .controls-row > .btn-row .btn,
+    body.aurora .controls-row > .btn-row .btn {
+      min-height: 44px;
+      padding: 9px 12px;
+      white-space: normal;
+    }
+    body.cyber-neon .mode-bar,
+    body.snow-white .mode-bar,
+    body.aurora .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    body.cyber-neon .seg-group,
+    body.snow-white .seg-group,
+    body.aurora .seg-group { gap: 8px; }
+    body.cyber-neon .seg-btn,
+    body.snow-white .seg-btn,
+    body.aurora .seg-btn {
+      min-height: 42px;
+      padding: 9px 13px;
+      line-height: 1.35;
+    }
+    body.cyber-neon .workspace,
+    body.snow-white .workspace,
+    body.aurora .workspace {
+      grid-template-columns: minmax(0, 2.05fr) minmax(285px, .95fr);
+      gap: 18px;
+      align-items: start;
+    }
+    body.cyber-neon #question-stage,
+    body.snow-white #question-stage,
+    body.aurora #question-stage { min-width: 0; }
+    body.cyber-neon .question-card,
+    body.snow-white .question-card,
+    body.aurora .question-card {
+      min-width: 0;
+      padding: clamp(20px, 2.2vw, 28px);
+      gap: 19px;
+    }
+    body.cyber-neon .q-header,
+    body.snow-white .q-header,
+    body.aurora .q-header {
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 13px;
+    }
+    body.cyber-neon .q-meta-left,
+    body.snow-white .q-meta-left,
+    body.aurora .q-meta-left { gap: 9px; }
+    body.cyber-neon .q-stem,
+    body.snow-white .q-stem,
+    body.aurora .q-stem {
+      font-size: clamp(1.08rem, 1rem + .3vw, 1.28rem);
+      line-height: 1.62;
+      overflow-wrap: anywhere;
+    }
+    body.cyber-neon .options-list,
+    body.snow-white .options-list,
+    body.aurora .options-list { gap: 10px; }
+    body.cyber-neon .option-btn,
+    body.snow-white .option-btn,
+    body.aurora .option-btn {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 13px 15px;
+      line-height: 1.62;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    body.cyber-neon .opt-letter,
+    body.snow-white .opt-letter,
+    body.aurora .opt-letter {
+      width: 30px;
+      height: 30px;
+      align-self: start;
+      margin-top: 1px;
+      flex: 0 0 30px;
+    }
+    body.cyber-neon .opt-status,
+    body.snow-white .opt-status,
+    body.aurora .opt-status {
+      max-width: 110px;
+      line-height: 1.35;
+      white-space: normal;
+      text-align: right;
+    }
+    body.cyber-neon .sidebar,
+    body.snow-white .sidebar,
+    body.aurora .sidebar {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    body.cyber-neon .aside-box,
+    body.snow-white .aside-box,
+    body.aurora .aside-box {
+      min-width: 0;
+      padding: 17px;
+      gap: 12px;
+    }
+    body.cyber-neon .aside-title,
+    body.snow-white .aside-title,
+    body.aurora .aside-title { gap: 10px; line-height: 1.4; }
+    body.cyber-neon .legend-row,
+    body.snow-white .legend-row,
+    body.aurora .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      line-height: 1.45;
+    }
+    body.cyber-neon .nav-grid,
+    body.snow-white .nav-grid,
+    body.aurora .nav-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 7px;
+      max-height: 340px;
+      padding: 3px;
+    }
+    body.cyber-neon .nav-cell,
+    body.snow-white .nav-cell,
+    body.aurora .nav-cell {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    body.cyber-neon .topic-table-wrap,
+    body.snow-white .topic-table-wrap,
+    body.aurora .topic-table-wrap { min-width: 0; padding: 20px; }
+    body.cyber-neon .data-table,
+    body.snow-white .data-table,
+    body.aurora .data-table { min-width: 760px; }
+    body.cyber-neon button,
+    body.cyber-neon input,
+    body.cyber-neon select,
+    body.snow-white button,
+    body.snow-white input,
+    body.snow-white select,
+    body.aurora button,
+    body.aurora input,
+    body.aurora select { max-width: 100%; }
+
+    @media (max-width: 1120px) {
+      body.cyber-neon .page-grid,
+      body.snow-white .page-grid,
+      body.aurora .page-grid { width: min(100% - 32px, 100%); padding-top: 18px; }
+      body.cyber-neon .stats-grid,
+      body.snow-white .stats-grid,
+      body.aurora .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.cyber-neon .controls-row,
+      body.snow-white .controls-row,
+      body.aurora .controls-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.cyber-neon .controls-row > .btn-row,
+      body.snow-white .controls-row > .btn-row,
+      body.aurora .controls-row > .btn-row { grid-column: 1 / -1; }
+      body.cyber-neon .workspace,
+      body.snow-white .workspace,
+      body.aurora .workspace { grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); }
+    }
+    @media (max-width: 820px) {
+      body.cyber-neon .workspace,
+      body.snow-white .workspace,
+      body.aurora .workspace { grid-template-columns: minmax(0, 1fr); }
+      body.cyber-neon .sidebar,
+      body.snow-white .sidebar,
+      body.aurora .sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+      body.cyber-neon .nav-grid,
+      body.snow-white .nav-grid,
+      body.aurora .nav-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      body.cyber-neon .mode-bar,
+      body.snow-white .mode-bar,
+      body.aurora .mode-bar { align-items: flex-start; }
+    }
+    @media (max-width: 600px) {
+      body.cyber-neon .page-grid,
+      body.snow-white .page-grid,
+      body.aurora .page-grid { width: 100%; padding: 12px; gap: 14px; }
+      body.cyber-neon .dossier-header,
+      body.snow-white .dossier-header,
+      body.aurora .dossier-header { padding: 16px; border-radius: 16px; }
+      body.cyber-neon .dossier-bar,
+      body.snow-white .dossier-bar,
+      body.aurora .dossier-bar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        margin-bottom: 14px;
+        padding-bottom: 11px;
+      }
+      body.cyber-neon .dossier-bar > a,
+      body.snow-white .dossier-bar > a,
+      body.aurora .dossier-bar > a {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: start;
+      }
+      body.cyber-neon #save-status,
+      body.snow-white #save-status,
+      body.aurora #save-status {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        align-self: center;
+        max-width: 145px;
+        font-size: .66rem;
+      }
+      body.cyber-neon .stats-grid,
+      body.snow-white .stats-grid,
+      body.aurora .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      body.cyber-neon .figure-card,
+      body.snow-white .figure-card,
+      body.aurora .figure-card { min-height: 96px; padding: 12px; border-radius: 13px; }
+      body.cyber-neon .figure-value,
+      body.snow-white .figure-value,
+      body.aurora .figure-value { font-size: 1.2rem; }
+      body.cyber-neon .controls-panel,
+      body.snow-white .controls-panel,
+      body.aurora .controls-panel { padding: 13px; }
+      body.cyber-neon .controls-row,
+      body.snow-white .controls-row,
+      body.aurora .controls-row { grid-template-columns: minmax(0, 1fr); }
+      body.cyber-neon .controls-row > .btn-row,
+      body.snow-white .controls-row > .btn-row,
+      body.aurora .controls-row > .btn-row { grid-column: auto; }
+      body.cyber-neon .controls-row > .btn-row .btn,
+      body.snow-white .controls-row > .btn-row .btn,
+      body.aurora .controls-row > .btn-row .btn { flex: 1 1 130px; }
+      body.cyber-neon .mode-bar,
+      body.snow-white .mode-bar,
+      body.aurora .mode-bar { flex-direction: column; align-items: stretch; }
+      body.cyber-neon .seg-group,
+      body.snow-white .seg-group,
+      body.aurora .seg-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.cyber-neon .seg-btn,
+      body.snow-white .seg-btn,
+      body.aurora .seg-btn { min-width: 0; white-space: normal; }
+      body.cyber-neon .mode-bar > .btn-row,
+      body.snow-white .mode-bar > .btn-row,
+      body.aurora .mode-bar > .btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.cyber-neon .mode-bar > .btn-row .btn,
+      body.snow-white .mode-bar > .btn-row .btn,
+      body.aurora .mode-bar > .btn-row .btn { white-space: normal; }
+      body.cyber-neon .question-card,
+      body.snow-white .question-card,
+      body.aurora .question-card { padding: 15px; gap: 15px; border-radius: 15px; }
+      body.cyber-neon .option-btn,
+      body.snow-white .option-btn,
+      body.aurora .option-btn { grid-template-columns: 29px minmax(0, 1fr); gap: 9px; padding: 12px; }
+      body.cyber-neon .opt-letter,
+      body.snow-white .opt-letter,
+      body.aurora .opt-letter { width: 28px; height: 28px; }
+      body.cyber-neon .option-btn .opt-status,
+      body.snow-white .option-btn .opt-status,
+      body.aurora .option-btn .opt-status { grid-column: 2; max-width: none; text-align: left; }
+      body.cyber-neon .sidebar,
+      body.snow-white .sidebar,
+      body.aurora .sidebar { display: flex; }
+      body.cyber-neon .aside-box,
+      body.snow-white .aside-box,
+      body.aurora .aside-box { padding: 13px; }
+      body.cyber-neon .nav-grid,
+      body.snow-white .nav-grid,
+      body.aurora .nav-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+      body.cyber-neon .nav-cell,
+      body.snow-white .nav-cell,
+      body.aurora .nav-cell { min-height: 36px; }
+      body.cyber-neon .topic-table-wrap,
+      body.snow-white .topic-table-wrap,
+      body.aurora .topic-table-wrap { padding: 14px; }
+    }
+    @media (max-width: 360px) {
+      body.cyber-neon .seg-group,
+      body.snow-white .seg-group,
+      body.aurora .seg-group,
+      body.cyber-neon .mode-bar > .btn-row,
+      body.snow-white .mode-bar > .btn-row,
+      body.aurora .mode-bar > .btn-row { grid-template-columns: minmax(0, 1fr); }
+      body.cyber-neon .dossier-meta,
+      body.snow-white .dossier-meta,
+      body.aurora .dossier-meta { font-size: .62rem; }
+    }
+
+    </style>
 </head>
 <body>
   <div class="page-grid">

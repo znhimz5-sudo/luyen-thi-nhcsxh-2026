@@ -3881,7 +3881,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       }
     }
 
-    (function setupBackToTop() {
+    document.addEventListener('DOMContentLoaded', function setupBackToTop() {
       const backToTop = document.getElementById('back-to-top');
       if (!backToTop) return;
       function updateBackToTop() {
@@ -3892,7 +3892,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       updateBackToTop();
-    })();
+    });
     initApp();
   </script>
   <button type="button" id="back-to-top" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang">

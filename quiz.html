@@ -2076,7 +2076,7 @@ Viện dẫn: Khoản 14.3 mục 14 văn bản số 5026/HD-NHCS ngày 09/11/202
           `12 tháng, mẫu 08/LĐNN.`,
           `12 tháng, mẫu 10/LĐNN.`
         ],
-        ans: 2,
+        ans: 1,
         exp: `Khách hàng hoặc người được ủy quyền lập giấy đề nghị điều chỉnh kỳ hạn trả nợ mẫu 08/LĐNN trước 05 ngày đến hạn; thời hạn điều chỉnh có thể một hoặc nhiều lần nhưng tối đa 12 tháng cho mỗi kỳ hạn trả nợ. Không nhầm với độ dài kỳ hạn ban đầu 06 tháng. Căn cứ: điểm a khoản 17 văn bản 11068/HD-NHCS (tr. 6–7).`
       },
       {
@@ -4077,7 +4077,48 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       }
     });
 
+    // Đồng bộ đáp án đúng từ thư viện Supabase của bộ đề chính.
+    // Nội dung câu hỏi, lựa chọn, giải thích và tiến độ người học vẫn giữ nguyên.
+    async function syncPublishedCorrectAnswers() {
+      const SUPABASE_URL = "https://khbogefiijkvgojxzeyv.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb";
+      const headers = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY };
+      try {
+        const examResponse = await fetch(
+          SUPABASE_URL + "/rest/v1/exams?slug=eq.nhcsxh-2026-bo-de-chinh&status=eq.published&select=id&limit=1",
+          { method: "GET", headers, cache: "no-store" }
+        );
+        if (!examResponse.ok) throw new Error("Không tải được bộ đề: HTTP " + examResponse.status);
+        const exams = await examResponse.json();
+        if (!Array.isArray(exams) || !exams.length || !exams[0].id) return 0;
+
+        const questionResponse = await fetch(
+          SUPABASE_URL + "/rest/v1/questions?exam_id=eq." + encodeURIComponent(exams[0].id) + "&select=question_number,correct_option&correct_option=not.is.null",
+          { method: "GET", headers, cache: "no-store" }
+        );
+        if (!questionResponse.ok) throw new Error("Không tải được đáp án: HTTP " + questionResponse.status);
+        const rows = await questionResponse.json();
+        const answerMap = new Map();
+        if (Array.isArray(rows)) rows.forEach(row => {
+          const number = Number(row.question_number);
+          const answer = Number(row.correct_option);
+          if (Number.isInteger(number) && Number.isInteger(answer) && answer >= 0 && answer <= 3) answerMap.set(number, answer);
+        });
+
+        let changed = 0;
+        QUESTIONS.forEach(question => {
+          const answer = answerMap.get(Number(question.id));
+          if (answer !== undefined && question.ans !== answer) { question.ans = answer; changed++; }
+        });
+        return changed;
+      } catch (error) {
+        console.warn("Không thể đồng bộ đáp án từ thư viện; sử dụng đáp án dự phòng trong trang:", error);
+        return 0;
+      }
+    }
+
     async function initApp() {
+      await syncPublishedCorrectAnswers();
       populateTopicSelect();
       let saved = null;
       try {

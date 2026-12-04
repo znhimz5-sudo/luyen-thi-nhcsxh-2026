@@ -634,6 +634,18 @@ input[type=file]::file-selector-button{color:#ffd5e9;background:#542044}
 @media(prefers-reduced-motion:reduce){
  #adminSidebar,#dashboard>.panel,.admin-side-link,#adminSidebarToggle{animation:none!important;transition:none!important}
 }
+
+/* Prevent the admin navigation from entering normal document flow before authentication.
+   The sidebar is revealed only after the dashboard is ready and the grid layout is active. */
+.wrap:has(#dashboard.hidden) #adminSidebar,
+.wrap:has(#dashboard.hidden) #adminSidebarToggle,
+.wrap:has(#dashboard.hidden) #adminSidebarBackdrop{
+  display:none!important;
+}
+/* Keep the desktop sidebar anchored in its grid column; do not animate its position. */
+@media(min-width:761px){
+  #adminSidebar{animation:none!important;transform:none!important}
+}
 </style><style id="smooth-navigation-system">
 /* Cross-document navigation transition: subtle cover/reveal, no layout movement. */
 html::before {

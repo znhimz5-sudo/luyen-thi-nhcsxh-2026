@@ -5432,8 +5432,9 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         });
         return { locked: false, changed };
       } catch (error) {
-        console.warn("Không thể đồng bộ đáp án/trạng thái khóa từ thư viện; sử dụng dữ liệu dự phòng trong trang:", error);
-        return { locked: false, changed: 0 };
+        // Không xác minh được thì không khôi phục/render bài ôn đã lưu.
+        console.error("Không thể xác minh trạng thái khóa của bài ôn:", error);
+        return { locked: true, verificationFailed: true, error: error && error.message ? error.message : "Lỗi kết nối Supabase." };
       }
     }
 
@@ -5459,6 +5460,11 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       ]);
       if (examAccess && examAccess.locked) {
         document.documentElement.classList.remove("exam-access-pending");
+        if (examAccess.verificationFailed) {
+          document.title = "Chưa xác minh được quyền truy cập | Luyện thi Xuân Hiếu";
+          document.body.innerHTML = '<main class="exam-locked-screen" role="alert"><section class="exam-locked-card"><div class="exam-locked-icon" aria-hidden="true">⚠️</div><p class="exam-locked-eyebrow">CHƯA XÁC MINH ĐƯỢC</p><h1>Chưa thể kiểm tra trạng thái bài ôn</h1><p class="exam-locked-message">Hệ thống chưa xác minh được quyền truy cập nên tạm thời không hiển thị câu hỏi hoặc tiến độ đã lưu. Vui lòng tải lại trang để thử lại.</p><div class="exam-locked-status"><span></span> Đang bảo vệ nội dung bài ôn</div><a class="exam-locked-home" href="quiz.html">Thử kiểm tra lại</a><a class="exam-locked-home" href="index.html">Quay lại thư viện bài ôn</a></section></main>';
+          return;
+        }
         document.title = "Bài ôn tập chưa được mở | Luyện thi Xuân Hiếu";
         document.body.classList.add("exam-locked-body");
         document.body.innerHTML = '<main class="exam-locked-screen" role="alertdialog" aria-modal="true" aria-labelledby="exam-locked-title"><section class="exam-locked-card"><div class="exam-locked-icon" aria-hidden="true">🔒</div><p class="exam-locked-eyebrow">THÔNG BÁO</p><h1 id="exam-locked-title">Bài ôn này hiện tại chưa được mở!</h1><p class="exam-locked-message">Vui lòng liên hệ Quản Trị <strong>(Xuân Hiếu)</strong> để được hỗ trợ mở bài ôn tập này.</p><div class="exam-locked-status"><span></span> Bài ôn tập đang bị khóa</div><a class="exam-locked-home" href="index.html">Quay lại thư viện bài ôn</a></section></main>';

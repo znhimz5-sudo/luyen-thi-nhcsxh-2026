@@ -2179,6 +2179,20 @@
     }
 
 </style>
+<style>
+.exam-locked-screen{min-height:100vh;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(circle at 15% 10%,rgba(244,182,208,.25),transparent 34%),radial-gradient(circle at 85% 90%,rgba(175,190,255,.22),transparent 36%),linear-gradient(145deg,#fff8fb,#f5f7ff 55%,#fff)}
+.exam-locked-card{width:min(100%,560px);padding:clamp(28px,6vw,52px);text-align:center;border:1px solid rgba(218,194,211,.7);border-radius:26px;background:rgba(255,255,255,.92);box-shadow:0 24px 70px rgba(67,48,85,.13);backdrop-filter:blur(14px)}
+.exam-locked-icon{width:76px;height:76px;margin:0 auto 18px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#fff0f5,#f4edff);font-size:34px;box-shadow:inset 0 0 0 1px rgba(220,174,200,.35)}
+.exam-locked-eyebrow{margin:0 0 10px;color:#b35d87;font-size:12px;font-weight:800;letter-spacing:.18em}
+.exam-locked-card h1{margin:0;color:#25304c;font-size:clamp(22px,4vw,30px);line-height:1.35;letter-spacing:-.04em}
+.exam-locked-message{max-width:410px;margin:16px auto 22px;color:#69738a;font-size:15px;line-height:1.8}
+.exam-locked-message strong{color:#384664}
+.exam-locked-status{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;background:#fff5e9;color:#a45d20;font-size:12px;font-weight:700}
+.exam-locked-status span{width:7px;height:7px;border-radius:50%;background:#e59a43;box-shadow:0 0 0 4px rgba(229,154,67,.13)}
+.exam-locked-home{display:inline-flex;justify-content:center;align-items:center;min-height:46px;margin-top:25px;padding:0 22px;border-radius:12px;background:linear-gradient(135deg,#d96e9c,#aa77c9);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 8px 20px rgba(186,103,157,.22);transition:transform .2s,box-shadow .2s}
+.exam-locked-home:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(186,103,157,.3)}
+@media(max-width:480px){.exam-locked-card{border-radius:20px}.exam-locked-message{font-size:14px}}
+</style>
 </head>
 <body>
   <div class="page-grid">
@@ -2910,6 +2924,11 @@
         return;
       }
       examRecord = examData;
+      if (examRecord.is_locked === true) {
+        document.title = "Bài ôn tập chưa được mở | Luyện thi Xuân Hiếu";
+        document.body.innerHTML = '<main class="exam-locked-screen" role="alertdialog" aria-modal="true" aria-labelledby="exam-locked-title"><section class="exam-locked-card"><div class="exam-locked-icon" aria-hidden="true">🔒</div><p class="exam-locked-eyebrow">THÔNG BÁO</p><h1 id="exam-locked-title">Bài ôn này hiện tại chưa được mở!</h1><p class="exam-locked-message">Vui lòng liên hệ Quản Trị <strong>(Xuân Hiếu)</strong> để được hỗ trợ mở bài ôn tập này.</p><div class="exam-locked-status"><span></span> Bài ôn tập đang bị khóa</div><a class="exam-locked-home" href="index.html">Quay lại thư viện bài ôn</a></section></main>';
+        return;
+      }
       ["sakura-night","midnight-glass","cyber-neon","snow-white","aurora"].forEach(function(name){document.body.classList.remove(name);});const themeClass={"sakura_night":"sakura-night","midnight_glass":"midnight-glass","cyber_neon":"cyber-neon","snow_white":"snow-white","aurora":"aurora"}[examRecord.theme];if(themeClass)document.body.classList.add(themeClass);
       document.title = examRecord.title + " | Luyện thi Xuân Hiếu";
       document.getElementById("exam-title").textContent = examRecord.title;

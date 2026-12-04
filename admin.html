@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://khbogefiijkvgojxzeyv.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><title>Quản trị thư viện đề thi</title><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+<!doctype html><html lang="vi" data-nav-boot="true"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://khbogefiijkvgojxzeyv.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><title>Quản trị thư viện đề thi</title><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
 :root{color-scheme:light;--bg:#F8FAFC;--surface:#fff;--text:#0F172A;--muted:#64748B;--line:#E2E8F0;--primary:#2563EB;--primary-dark:#1D4ED8;--soft:#EFF6FF;--shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.045)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 'Be Vietnam Pro',sans-serif;-webkit-font-smoothing:antialiased}
@@ -699,13 +699,19 @@ html.page-transition-enter.page-transition-ready::after {
   var KEY="xh-nav-transition";
   var LAST_KEY="xh-nav-last-background";
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var root=document.documentElement;
   var transitionData=null;
+  var navigating=false;
+
   try {
     transitionData=JSON.parse(sessionStorage.getItem(KEY)||"null");
     sessionStorage.removeItem(KEY);
   } catch(e) {}
-  if(transitionData&&!reduced){
-    var root=document.documentElement;
+
+  /* Các trang đã có màn hình khởi tạo riêng chỉ dùng MỘT lớp chờ,
+     tránh chạy nối tiếp hiệu ứng Sakura và boot screen. */
+  var hasDedicatedBoot=root.hasAttribute("data-nav-boot");
+  if(transitionData&&!reduced&&!hasDedicatedBoot){
     if(transitionData.bg){
       root.style.setProperty("--nav-sakura-image",'url("'+transitionData.bg+'")');
       try{sessionStorage.setItem(LAST_KEY,transitionData.bg);}catch(e){}
@@ -725,15 +731,18 @@ html.page-transition-enter.page-transition-ready::after {
     if(document.readyState==="complete") revealWhenReady();
     else window.addEventListener("load",revealWhenReady,{once:true});
   }
+
   if(reduced) return;
   document.addEventListener("click",function(event){
-    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+    if(navigating||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
     var link=event.target&&event.target.closest?event.target.closest("a[href]"):null;
     if(!link||link.hasAttribute("download")||(link.target&&link.target!=="_self")) return;
     var url;
     try{url=new URL(link.href,location.href);}catch(e){return;}
     if(url.origin!==location.origin||url.href===location.href) return;
-    if(url.pathname===location.pathname&&url.search===location.search&&url.hash) return;
+    if(url.pathname===location.pathname&&url.search===location.search) return;
+
+    navigating=true;
     event.preventDefault();
     var backgrounds=[
       "https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1800&q=85",
@@ -746,14 +755,20 @@ html.page-transition-enter.page-transition-ready::after {
     try{previous=sessionStorage.getItem(LAST_KEY)||"";}catch(e){}
     var choices=backgrounds.filter(function(src){return src!==previous;});
     var selected=choices[Math.floor(Math.random()*choices.length)]||backgrounds[0];
-    document.documentElement.style.setProperty("--nav-sakura-image",'url("'+selected+'")');
+    root.style.setProperty("--nav-sakura-image",'url("'+selected+'")');
     try{
       sessionStorage.setItem(KEY,JSON.stringify({at:Date.now(),bg:selected}));
       sessionStorage.setItem(LAST_KEY,selected);
     }catch(e){}
-    document.documentElement.classList.add("page-transition-leave");
+    root.classList.add("page-transition-leave");
     window.setTimeout(function(){location.href=url.href;},165);
   },true);
+
+  /* Resize chỉ thay đổi bố cục responsive, tuyệt đối không phát lại chuyển trang. */
+  window.addEventListener("resize",function(){
+    if(root.classList.contains("page-transition-leave")) return;
+    root.classList.remove("page-transition-leave");
+  },{passive:true});
 })();
 </script></head><body><style id="admin-boot-screen-style">
 #adminBootScreen{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(13,24,48,.34);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:1;visibility:visible;transition:opacity .32s ease,visibility .32s ease}

@@ -2294,10 +2294,9 @@ html.page-transition-enter.page-transition-ready::after {
   if(hasDedicatedBoot){
     var bootBackgrounds=[
       "https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1800&q=85",
-      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1800&q=85",
-      "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1800&q=85",
-      "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=85",
-      "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1800&q=85"
+      "https://images.unsplash.com/photo-1590490298252-df12f5b8c2ca?auto=format&fit=crop&w=1800&q=85",
+      "https://images.unsplash.com/photo-1775315877321-9d69fc83af40?auto=format&fit=crop&w=1800&q=85",
+      "https://images.unsplash.com/photo-1781377654855-bc8710012d00?auto=format&fit=crop&w=1800&q=85"
     ];
     var bootImage=transitionData&&transitionData.bg?transitionData.bg:bootBackgrounds[Math.floor(Math.random()*bootBackgrounds.length)];
     root.style.setProperty("--exam-boot-image",'url("'+bootImage+'")');
@@ -2373,7 +2372,7 @@ html.exam-access-pending body>:not(#examBootScreen){visibility:hidden!important}
  position:fixed;inset:0;z-index:2147483646;display:none;
  align-items:center;justify-content:center;padding:24px;overflow:hidden;
  background:
-  linear-gradient(125deg,rgba(18,8,27,.76),rgba(67,17,58,.57) 52%,rgba(25,16,47,.72)),
+  linear-gradient(125deg,rgba(48,8,39,.76),rgba(133,25,91,.58) 52%,rgba(43,14,59,.72)),
   var(--exam-boot-image,url("https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1800&q=85")) center 46%/cover no-repeat;
 }
 html.exam-access-pending #examBootScreen{display:flex}

@@ -1025,6 +1025,7 @@ guard();
  const reveal=(user)=>{
   const login=document.getElementById("login"),dash=document.getElementById("dashboard");
   if(login)login.classList.add("hidden");
+  if(dash)dash.classList.remove("hidden");
   const who=document.getElementById("who");
   if(who)who.textContent=(user.email||"")+" · Quản trị viên";
  };

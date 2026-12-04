@@ -5331,12 +5331,16 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       const headers = { apikey: SUPABASE_KEY };
       try {
         const examResponse = await fetch(
-          SUPABASE_URL + "/rest/v1/exams?slug=eq.nhcsxh-2026-bo-de-chinh&status=eq.published&select=id,theme&limit=1",
+          SUPABASE_URL + "/rest/v1/exams?slug=eq.nhcsxh-2026-bo-de-chinh&status=eq.published&select=id,theme,is_locked&limit=1",
           { method: "GET", headers, cache: "no-store" }
         );
         if (!examResponse.ok) throw new Error("Không tải được bộ đề: HTTP " + examResponse.status);
         const exams = await examResponse.json();
-        if (!Array.isArray(exams) || !exams.length || !exams[0].id) return 0;
+        if (!Array.isArray(exams) || !exams.length || !exams[0].id) return { locked: false, changed: 0 };
+
+        // Kiểm tra trạng thái khóa của đúng bộ đề chính trước khi tải đáp án
+        // hoặc khởi tạo giao diện làm bài.
+        if (exams[0].is_locked === true) return { locked: true, changed: 0 };
 
         // Áp dụng giao diện đã chọn trong Admin cho trang luyện thi chính.
         const themeClasses = ["sakura-night", "midnight-glass", "cyber-neon", "snow-white", "aurora"];
@@ -5368,10 +5372,10 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
           const answer = answerMap.get(Number(question.id));
           if (answer !== undefined && question.ans !== answer) { question.ans = answer; changed++; }
         });
-        return changed;
+        return { locked: false, changed };
       } catch (error) {
-        console.warn("Không thể đồng bộ đáp án từ thư viện; sử dụng đáp án dự phòng trong trang:", error);
-        return 0;
+        console.warn("Không thể đồng bộ đáp án/trạng thái khóa từ thư viện; sử dụng dữ liệu dự phòng trong trang:", error);
+        return { locked: false, changed: 0 };
       }
     }
 
@@ -5391,7 +5395,12 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
 
     async function initApp() {
       await loadAdminQuizTheme();
-      await syncPublishedCorrectAnswers();
+      const examAccess = await syncPublishedCorrectAnswers();
+      if (examAccess && examAccess.locked) {
+        document.title = "Bài ôn tập chưa được mở | Luyện thi Xuân Hiếu";
+        document.body.innerHTML = '<main class="exam-locked-screen" role="alertdialog" aria-modal="true" aria-labelledby="exam-locked-title"><section class="exam-locked-card"><div class="exam-locked-icon" aria-hidden="true">🔒</div><p class="exam-locked-eyebrow">THÔNG BÁO</p><h1 id="exam-locked-title">Bài ôn này hiện tại chưa được mở!</h1><p class="exam-locked-message">Vui lòng liên hệ Quản Trị <strong>(Xuân Hiếu)</strong> để được hỗ trợ mở bài ôn tập này.</p><div class="exam-locked-status"><span></span> Bài ôn tập đang bị khóa</div><a class="exam-locked-home" href="index.html">Quay lại thư viện bài ôn</a></section></main>';
+        return;
+      }
       populateTopicSelect();
       let saved = null;
       try {

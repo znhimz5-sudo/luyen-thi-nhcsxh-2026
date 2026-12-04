@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản trị thư viện đề thi</title><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://khbogefiijkvgojxzeyv.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><title>Quản trị thư viện đề thi</title><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
 :root{color-scheme:light;--bg:#F8FAFC;--surface:#fff;--text:#0F172A;--muted:#64748B;--line:#E2E8F0;--primary:#2563EB;--primary-dark:#1D4ED8;--soft:#EFF6FF;--shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.045)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 'Be Vietnam Pro',sans-serif;-webkit-font-smoothing:antialiased}
@@ -687,7 +687,7 @@ input[type=file]::file-selector-button{color:#ffd5e9;background:#542044}
  <textarea id="homepageAnnouncement" rows="3" maxlength="500" placeholder="Ví dụ: Thông báo: Hệ thống sẽ cập nhật bộ câu hỏi mới vào ngày..."></textarea>
  <div class="row" style="margin-top:12px"><button type="button" class="btn" id="saveHomepageAnnouncement">💾 Lưu và hiển thị thông báo</button><button type="button" class="btn alt" id="clearHomepageAnnouncement">Tắt thông báo</button></div>
  <div id="homepageAnnouncementMsg" class="muted" role="status" style="margin-top:10px">Đang tải nội dung thông báo hiện tại…</div>
- </section></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
+ </section></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.ensureJSZip=window.ensureJSZip||function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(window.__jszipPromise)return window.__jszipPromise;window.__jszipPromise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";script.onload=()=>window.JSZip?resolve(window.JSZip):reject(new Error("Không khởi tạo được thư viện JSZip."));script.onerror=()=>reject(new Error("Không tải được thư viện đọc DOCX. Hãy kiểm tra kết nối mạng và thử lại."));document.head.appendChild(script);});return window.__jszipPromise;};</script><script>
 const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");let current=null,all=[];const $=id=>document.getElementById(id),msg=(id,t,err=false)=>{$(id).textContent=t;$(id).className=err?'msg err':'msg'};const recoveryUrl="https://luyen-thi-nhcsxh-2026-git-main-xan-u.vercel.app/admin.html";async function showRecovery(){ $("login").classList.add("hidden"); $("recovery").classList.remove("hidden"); $("dashboard").classList.add("hidden"); }$("forgot").onclick=async()=>{let email=$("email").value.trim();if(!email){msg("loginMsg","Nhập email trước khi yêu cầu đặt lại mật khẩu.",true);return}let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:recoveryUrl});msg("loginMsg",error?error.message:"Đã gửi email khôi phục. Hãy mở email mới nhất để đặt mật khẩu.");};$("recoveryForm").onsubmit=async e=>{e.preventDefault();let p=$("newPassword").value;if(p!==$("confirmPassword").value){msg("recoveryMsg","Hai mật khẩu không trùng khớp.",true);return}let {error}=await db.auth.updateUser({password:p});if(error){msg("recoveryMsg",error.message,true);return}await db.auth.signOut();msg("recoveryMsg","Đã đổi mật khẩu. Bạn có thể quay lại đăng nhập bằng mật khẩu mới.");$("recoveryForm").reset();$("recovery").classList.add("hidden");$("login").classList.remove("hidden");};async function enterAdmin(user){
  if(!user){msg("loginMsg","Đăng nhập chưa tạo được phiên. Hãy kiểm tra lại kết nối và thử lại.",true);return}
  let {data:p,error}=await db.from("profiles").select("role,display_name").eq("id",user.id).maybeSingle();
@@ -903,7 +903,7 @@ function wordToQuestions(paragraphs){
 $("parseDocx").onclick=async()=>{
  try{
   const file=$("docxFile").files[0];if(!file)throw Error("Hãy chọn file Word .docx.");
-  if(!window.JSZip)throw Error("Không tải được thư viện đọc DOCX. Hãy tải lại trang.");
+  await window.ensureJSZip();
   const zip=await JSZip.loadAsync(file);const entry=zip.file("word/document.xml");if(!entry)throw Error("File không chứa word/document.xml hợp lệ.");
   const paras=parseWordXml(await entry.async("string"));const rows=normalizeRows(wordToQuestions(paras));
   showPreview(rows,file.name);
@@ -1130,7 +1130,7 @@ guard();
  el("parseJson").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();readJsonFallback(null);},true);
  el("jsonFile").addEventListener("change",e=>{e.stopImmediatePropagation();if(e.target.files?.[0])readJsonFallback(e.target.files[0]);},true);
  const parseDocxFallback=async file=>{
-  if(!window.JSZip)throw Error("Thư viện JSZip chưa tải được. Hãy tải lại trang.");
+  await window.ensureJSZip();
   const zip=await JSZip.loadAsync(file),entry=zip.file("word/document.xml");
   if(!entry)throw Error("File Word không chứa word/document.xml hợp lệ.");
   const xml=await entry.async("string"),doc=new DOMParser().parseFromString(xml,"application/xml");
@@ -1239,7 +1239,7 @@ guard();
  const $=id=>document.getElementById(id);
  const examSelect=$("answerExamSelect"),search=$("answerQuestionSearch"),list=$("answerEditorList"),status=$("answerEditorStatus");
  if(!examSelect||!search||!list||!status)return;
- let db=null,allQuestions=[],activeExamId="",busy=new Set();
+ let db=null,allQuestions=[],activeExamId="";
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const say=(message,type="")=>{status.textContent=message;status.className="answer-editor-status"+(type?" "+type:"");};
  const optionLetter=n=>"ABCD"[Number(n)]||"—";

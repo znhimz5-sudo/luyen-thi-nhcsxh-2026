@@ -2408,30 +2408,55 @@ html.exam-locked-html body.exam-locked-body{background:#f8f7fc!important;color:#
 @media(prefers-reduced-motion:reduce){.exam-locked-home{transition:none}}
 </style>
 <style id="smooth-navigation-system">
-/* Consistent, lightweight transitions for every same-origin page. */
-@view-transition { navigation: auto; }
-::view-transition-old(root) {
-  animation: pageLeave 110ms ease-out both;
+/* Cross-document navigation transition: subtle cover/reveal, no layout movement. */
+html::before {
+  content:""; position:fixed; inset:0; z-index:2147483647;
+  pointer-events:none; opacity:0; background:rgba(13,20,42,.13);
+  backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
 }
-::view-transition-new(root) {
-  animation: pageEnter 190ms cubic-bezier(.2,.75,.25,1) both;
+html.page-transition-leave::before {
+  animation:navigationCover 155ms cubic-bezier(.4,0,.2,1) forwards;
 }
-@keyframes pageLeave { to { opacity: 0; } }
-@keyframes pageEnter { from { opacity: .82; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) { animation: none !important; }
+html.page-transition-enter::before {
+  animation:navigationReveal 260ms cubic-bezier(.2,.7,.25,1) forwards;
 }
-/* Admin: never render the sidebar in the login layout.
-   It appears only after the dashboard grid is active, so it cannot jump
-   from below the login card into the left navigation column. */
-main.wrap:has(#dashboard.hidden) #adminSidebar,
-main.wrap:has(#dashboard.hidden) #adminSidebarToggle,
-main.wrap:has(#dashboard.hidden) #adminSidebarBackdrop {
-  display: none !important;
+@keyframes navigationCover { from{opacity:0} to{opacity:1} }
+@keyframes navigationReveal { from{opacity:1} to{opacity:0} }
+@media(prefers-reduced-motion:reduce) {
+  html::before { display:none!important; }
 }
-#adminSidebar { animation: none !important; }
-</style></head>
+</style>
+<script id="smooth-navigation-controller">
+(function(){
+  var KEY="xh-nav-transition";
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try {
+    if(sessionStorage.getItem(KEY)==="1"){
+      sessionStorage.removeItem(KEY);
+      if(!reduced){
+        document.documentElement.classList.add("page-transition-enter");
+        window.addEventListener("pageshow",function(){
+          window.setTimeout(function(){document.documentElement.classList.remove("page-transition-enter");},300);
+        },{once:true});
+      }
+    }
+  } catch(e) {}
+  if(reduced) return;
+  document.addEventListener("click",function(event){
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+    var link=event.target&&event.target.closest?event.target.closest("a[href]"):null;
+    if(!link||link.hasAttribute("download")||(link.target&&link.target!=="_self")) return;
+    var url;
+    try{url=new URL(link.href,location.href);}catch(e){return;}
+    if(url.origin!==location.origin||url.href===location.href) return;
+    if(url.pathname===location.pathname&&url.search===location.search&&url.hash) return;
+    event.preventDefault();
+    try{sessionStorage.setItem(KEY,"1");}catch(e){}
+    document.documentElement.classList.add("page-transition-leave");
+    window.setTimeout(function(){location.href=url.href;},165);
+  },true);
+})();
+</script></head>
 <body>
   <div class="page-grid">
     <header class="dossier-header">

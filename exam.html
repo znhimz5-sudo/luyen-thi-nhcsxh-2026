@@ -2283,8 +2283,20 @@ html.page-transition-enter::before {
     window.setTimeout(function(){location.href=url.href;},165);
   },true);
 })();
-</script></head>
-<body>
+</script><style id="exam-boot-screen-style">
+html.exam-access-pending,html.exam-access-pending body{min-height:100%;background:#f8faff}
+html.exam-access-pending body{visibility:visible!important}
+html.exam-access-pending body>:not(#examBootScreen){visibility:hidden!important}
+#examBootScreen{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(13,24,48,.34);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.exam-access-pending #examBootScreen{display:flex}
+.exam-boot-card{display:flex;flex-direction:column;align-items:center;gap:13px;min-width:240px;padding:25px 32px;border:1px solid rgba(255,255,255,.7);border-radius:20px;background:rgba(255,255,255,.9);box-shadow:0 18px 60px rgba(12,28,60,.2);text-align:center}
+.exam-boot-spinner{width:34px;height:34px;border:3px solid #dbeafe;border-top-color:#4f70c8;border-radius:50%;animation:examBootSpin .8s linear infinite}
+.exam-boot-title{font:700 13px/1.5 'Plus Jakarta Sans',sans-serif;color:#18345f}
+.exam-boot-caption{font:500 11px/1.5 'Plus Jakarta Sans',sans-serif;color:#64748b}
+@keyframes examBootSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.exam-boot-spinner{animation:none;border-top-color:#4f70c8}}
+</style>\n</head>
+<body>\n<div id="examBootScreen" role="status" aria-live="polite"><div class="exam-boot-card"><div class="exam-boot-spinner" aria-hidden="true"></div><div class="exam-boot-title">Đang chuẩn bị bài kiểm tra</div><div class="exam-boot-caption">Đang tải câu hỏi, đáp án và tiến độ học tập…</div></div></div>
   <div class="page-grid">
     <header class="dossier-header">
       <div class="dossier-bar">

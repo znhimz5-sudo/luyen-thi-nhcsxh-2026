@@ -593,18 +593,6 @@ const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co"
  let {data:p,error}=await db.from("profiles").select("role,display_name").eq("id",user.id).maybeSingle();
  if(error){msg("loginMsg","Đã đăng nhập nhưng không kiểm tra được quyền quản trị: "+error.message,true);return}
  if(p?.role!=="admin"){await db.auth.signOut();msg("loginMsg","Tài khoản này chưa được cấp quyền quản trị. Vui lòng kiểm tra hồ sơ profiles.",true);return}
- // Khi đi từ màn hình bài ôn bị khóa, đưa Admin trở lại đúng bài sau khi xác thực quyền.
- const requestedNext=new URLSearchParams(location.search).get("next");
- if(requestedNext){
-  try{
-   const nextUrl=new URL(requestedNext,location.href);
-   if(nextUrl.origin===location.origin && /\/exam\.html$/.test(nextUrl.pathname) && nextUrl.searchParams.get("slug")){
-    nextUrl.searchParams.set("admin_preview","1");
-    location.replace(nextUrl.pathname+nextUrl.search);
-    return;
-   }
-  }catch(e){console.warn("Bỏ qua đường dẫn quay lại không hợp lệ:",e)}
- }
  current=user;
  $("login").classList.add("hidden");
  $("dashboard").classList.remove("hidden");

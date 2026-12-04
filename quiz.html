@@ -2434,11 +2434,16 @@ html.page-transition-leave::before {
 html.page-transition-leave::after {
   animation:navigationCardIn 190ms cubic-bezier(.2,.8,.2,1) 35ms forwards;
 }
-html.page-transition-enter::before {
-  animation:navigationReveal 300ms cubic-bezier(.2,.7,.25,1) forwards;
-}
+/* Keep the Sakura cover fully visible while the destination document loads. */
+html.page-transition-enter::before { opacity:1; animation:none; }
 html.page-transition-enter::after {
-  animation:navigationCardOut 230ms ease forwards;
+  opacity:1; transform:translate(-50%,-50%) scale(1); animation:none;
+}
+html.page-transition-enter.page-transition-ready::before {
+  animation:navigationReveal 420ms cubic-bezier(.2,.7,.25,1) forwards;
+}
+html.page-transition-enter.page-transition-ready::after {
+  animation:navigationCardOut 300ms ease forwards;
 }
 @keyframes navigationCover { from{opacity:0} to{opacity:1} }
 @keyframes navigationReveal { from{opacity:1} to{opacity:0} }
@@ -2452,17 +2457,27 @@ html.page-transition-enter::after {
 (function(){
   var KEY="xh-nav-transition";
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var enterStarted=0;
   try {
-    if(sessionStorage.getItem(KEY)==="1"){
-      sessionStorage.removeItem(KEY);
-      if(!reduced){
-        document.documentElement.classList.add("page-transition-enter");
-        window.addEventListener("pageshow",function(){
-          window.setTimeout(function(){document.documentElement.classList.remove("page-transition-enter");},300);
-        },{once:true});
-      }
-    }
+    enterStarted=Number(sessionStorage.getItem(KEY)||0);
+    sessionStorage.removeItem(KEY);
   } catch(e) {}
+  if(enterStarted&&!reduced){
+    var root=document.documentElement;
+    root.classList.add("page-transition-enter");
+    var revealWhenReady=function(){
+      var elapsed=Date.now()-enterStarted;
+      var wait=Math.max(0,1250-elapsed);
+      window.setTimeout(function(){
+        root.classList.add("page-transition-ready");
+        window.setTimeout(function(){
+          root.classList.remove("page-transition-enter","page-transition-ready");
+        },460);
+      },wait);
+    };
+    if(document.readyState==="complete") revealWhenReady();
+    else window.addEventListener("load",revealWhenReady,{once:true});
+  }
   if(reduced) return;
   document.addEventListener("click",function(event){
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
@@ -2473,7 +2488,7 @@ html.page-transition-enter::after {
     if(url.origin!==location.origin||url.href===location.href) return;
     if(url.pathname===location.pathname&&url.search===location.search&&url.hash) return;
     event.preventDefault();
-    try{sessionStorage.setItem(KEY,"1");}catch(e){}
+    try{sessionStorage.setItem(KEY,String(Date.now()));}catch(e){}
     document.documentElement.classList.add("page-transition-leave");
     window.setTimeout(function(){location.href=url.href;},165);
   },true);

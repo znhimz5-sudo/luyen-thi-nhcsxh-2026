@@ -421,22 +421,46 @@ footer a{color:#f9a8d4}
 @media(max-width:420px){.site-announcement{padding-left:116px}.site-announcement::before{width:104px}.site-announcement::after{left:12px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.site-announcement span{padding-left:0;white-space:normal;animation:none}}
 </style><style id="smooth-navigation-system">
-/* Cross-document navigation transition: subtle cover/reveal, no layout movement. */
+/* Shared Sakura loading transition for every page in the site. */
 html::before {
   content:""; position:fixed; inset:0; z-index:2147483647;
-  pointer-events:none; opacity:0; background:rgba(13,20,42,.13);
-  backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
+  pointer-events:none; opacity:0;
+  background:
+    linear-gradient(115deg,rgba(20,8,27,.84),rgba(53,15,49,.68) 54%,rgba(22,15,43,.78)),
+    url("https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1800&q=85") center 46%/cover no-repeat;
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+html::after {
+  content:"🌸\\A Đang chuyển trang...\\A Vui lòng đợi trong giây lát";
+  white-space:pre-line; text-align:center;
+  position:fixed; z-index:2147483647; left:50%; top:50%;
+  width:min(270px,calc(100vw - 44px)); box-sizing:border-box;
+  transform:translate(-50%,-46%) scale(.97);
+  padding:27px 22px; border:1px solid rgba(255,210,235,.48);
+  border-radius:20px; color:#fff1fa;
+  background:linear-gradient(135deg,rgba(48,22,53,.88),rgba(30,18,46,.9));
+  box-shadow:0 20px 65px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.12);
+  font:600 13px/1.9 "Be Vietnam Pro",sans-serif;
+  letter-spacing:.15px; pointer-events:none; opacity:0;
 }
 html.page-transition-leave::before {
-  animation:navigationCover 155ms cubic-bezier(.4,0,.2,1) forwards;
+  animation:navigationCover 170ms cubic-bezier(.4,0,.2,1) forwards;
+}
+html.page-transition-leave::after {
+  animation:navigationCardIn 190ms cubic-bezier(.2,.8,.2,1) 35ms forwards;
 }
 html.page-transition-enter::before {
-  animation:navigationReveal 260ms cubic-bezier(.2,.7,.25,1) forwards;
+  animation:navigationReveal 300ms cubic-bezier(.2,.7,.25,1) forwards;
+}
+html.page-transition-enter::after {
+  animation:navigationCardOut 230ms ease forwards;
 }
 @keyframes navigationCover { from{opacity:0} to{opacity:1} }
 @keyframes navigationReveal { from{opacity:1} to{opacity:0} }
+@keyframes navigationCardIn { from{opacity:0;transform:translate(-50%,-42%) scale(.97)} to{opacity:1;transform:translate(-50%,-50%) scale(1)} }
+@keyframes navigationCardOut { from{opacity:1;transform:translate(-50%,-50%) scale(1)} to{opacity:0;transform:translate(-50%,-54%) scale(.98)} }
 @media(prefers-reduced-motion:reduce) {
-  html::before { display:none!important; }
+  html::before,html::after { display:none!important; }
 }
 </style>
 <script id="smooth-navigation-controller">

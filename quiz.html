@@ -2377,8 +2377,16 @@ html.exam-locked-html body.exam-locked-body{background:#f8f7fc!important;color:#
 .exam-locked-message strong{color:#384664}
 .exam-locked-status{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;background:#fff5e9;color:#a45d20;font-size:12px;font-weight:700}
 .exam-locked-status span{width:7px;height:7px;border-radius:50%;background:#e59a43;box-shadow:0 0 0 4px rgba(229,154,67,.13)}
-.exam-locked-home{display:inline-flex;justify-content:center;align-items:center;min-height:46px;margin-top:25px;padding:0 22px;border-radius:12px;background:linear-gradient(135deg,#d96e9c,#aa77c9);color:#fff!important;text-decoration:none;font-weight:700;box-shadow:0 8px 20px rgba(186,103,157,.22);transition:transform .2s,box-shadow .2s}
-.exam-locked-home:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(186,103,157,.3)}
+.exam-locked-home{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;justify-content:center;align-items:center;min-height:48px;margin-top:25px;padding:0 25px;border:1px solid rgba(255,255,255,.42);border-radius:13px;background:linear-gradient(115deg,#d96599 0%,#c36db2 48%,#9874d2 100%);color:#fff!important;text-decoration:none;font-weight:750;letter-spacing:.01em;box-shadow:0 8px 22px rgba(186,103,157,.25),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,filter .28s}
+.exam-locked-home:before{content:"";position:absolute;z-index:-1;top:-65%;left:-75%;width:48%;height:230%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.58),transparent);transition:left .65s cubic-bezier(.2,.7,.2,1)}
+.exam-locked-home:after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 120%,rgba(255,255,255,.35),transparent 65%);transition:opacity .28s}
+.exam-locked-home:hover{transform:translateY(-4px) scale(1.025);filter:saturate(1.12) brightness(1.06);box-shadow:0 14px 32px rgba(194,91,157,.38),0 0 0 4px rgba(218,116,177,.13),inset 0 1px 0 rgba(255,255,255,.4)}
+.exam-locked-home:hover:before{left:135%}
+.exam-locked-home:hover:after{opacity:1}
+.exam-locked-home:active{transform:translateY(-1px) scale(.99);box-shadow:0 5px 14px rgba(194,91,157,.3)}
+.exam-locked-home:focus-visible{outline:3px solid #d77bb2;outline-offset:4px;box-shadow:0 0 0 7px rgba(215,123,178,.16),0 12px 28px rgba(194,91,157,.32)}
+@media(hover:none){.exam-locked-home:active{filter:brightness(1.08)}}
+
 @media(max-width:480px){.exam-locked-screen{padding:20px 14px}.exam-locked-card{padding:30px 22px;border-radius:20px}.exam-locked-message{font-size:14px}.exam-locked-home{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.exam-locked-home{transition:none}}
 </style>
@@ -2526,7 +2534,8 @@ html.exam-locked-html body.exam-locked-body{background:#f8f7fc!important;color:#
   </div>
 
   <api-shim></api-shim>
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
     const TOPICS = [
       { id: `t1`, code: `01`, name: `Cho vay Học sinh, Sinh viên (Câu 1–10)` },
       { id: `t2`, code: `02`, name: `Cho vay STEM (Câu 11–20)` },
@@ -5355,9 +5364,26 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         const exams = await examResponse.json();
         if (!Array.isArray(exams) || !exams.length || !exams[0].id) return { locked: false, changed: 0 };
 
-        // Kiểm tra trạng thái khóa của đúng bộ đề chính trước khi tải đáp án
-        // hoặc khởi tạo giao diện làm bài.
-        if (exams[0].is_locked === true) return { locked: true, changed: 0 };
+        // Xác minh quyền Admin bằng phiên Supabase Auth và role trong profiles.
+        // Chỉ tài khoản có role="admin" mới được bỏ qua trạng thái khóa.
+        let isAdmin = false;
+        try {
+          const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          const { data: authData, error: authError } = await authClient.auth.getUser();
+          if (!authError && authData && authData.user) {
+            const { data: profile, error: profileError } = await authClient
+              .from("profiles")
+              .select("role")
+              .eq("id", authData.user.id)
+              .maybeSingle();
+            isAdmin = !profileError && profile && profile.role === "admin";
+          }
+        } catch (authCheckError) {
+          console.warn("Không thể xác minh quyền Admin; áp dụng khóa cho khách:", authCheckError);
+        }
+
+        // Khách và tài khoản thường bị chặn; Admin đã xác thực vẫn được vào.
+        if (exams[0].is_locked === true && !isAdmin) return { locked: true, changed: 0 };
 
         // Áp dụng giao diện đã chọn trong Admin cho trang luyện thi chính.
         const themeClasses = ["sakura-night", "midnight-glass", "cyber-neon", "snow-white", "aurora"];

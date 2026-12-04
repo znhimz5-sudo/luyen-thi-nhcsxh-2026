@@ -695,7 +695,22 @@ html.page-transition-enter::before {
     window.setTimeout(function(){location.href=url.href;},165);
   },true);
 })();
-</script></head><body><header class="bar"><strong>Xuân Hiếu · Quản trị đề thi</strong><a href="index.html" aria-label="Quay lại trang chủ">← Quay lại trang chủ</a></header><main class="wrap"><section id="login" class="panel"><h1>Đăng nhập quản trị</h1><p class="muted">Chỉ tài khoản đã được cấp quyền quản trị mới truy cập được.</p><form id="loginForm"><div class="grid"><div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Nhập email quản trị" required></div><div><label>Mật khẩu Supabase Auth</label><input id="password" type="password" autocomplete="current-password" required></div></div><p><button class="btn">Đăng nhập</button> <button type="button" id="forgot" class="btn alt">Quên mật khẩu?</button></p></form><div id="loginMsg" class="muted"></div></section><section id="recovery" class="panel hidden"><h1>Đặt mật khẩu mới</h1><p class="muted">Nhập mật khẩu mới cho tài khoản quản trị của bạn.</p><form id="recoveryForm"><div class="grid"><div><label>Mật khẩu mới</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><div><label>Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password"></div></div><p><button class="btn">Lưu mật khẩu mới</button></p></form><div id="recoveryMsg" class="muted"></div></section><button type="button" id="adminSidebarBackdrop" class="admin-sidebar-backdrop" aria-label="Đóng danh mục"></button>
+</script></head><body><style id="admin-boot-screen-style">
+#adminBootScreen{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(13,24,48,.34);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:1;visibility:visible;transition:opacity .32s ease,visibility .32s ease}
+#adminBootScreen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.admin-boot-card{display:flex;flex-direction:column;align-items:center;gap:13px;min-width:230px;padding:25px 32px;border:1px solid rgba(255,255,255,.7);border-radius:20px;background:rgba(255,255,255,.88);box-shadow:0 18px 60px rgba(12,28,60,.2);text-align:center}
+.admin-boot-spinner{width:34px;height:34px;border:3px solid #dbeafe;border-top-color:#4f70c8;border-radius:50%;animation:adminBootSpin .8s linear infinite}
+.admin-boot-title{font-size:13px;font-weight:700;color:#18345f}
+.admin-boot-caption{font-size:11px;color:#64748b}
+@keyframes adminBootSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#adminBootScreen{transition:none}.admin-boot-spinner{animation:none;border-top-color:#4f70c8}}
+</style>
+<div id="adminBootScreen" role="status" aria-live="polite"><div class="admin-boot-card"><div class="admin-boot-spinner" aria-hidden="true"></div><div class="admin-boot-title" id="adminBootTitle">Đang khởi tạo trang quản trị</div><div class="admin-boot-caption" id="adminBootCaption">Vui lòng đợi trong giây lát…</div></div></div>
+<script id="admin-boot-controller">
+(function(){var screen=document.getElementById("adminBootScreen"),title=document.getElementById("adminBootTitle"),caption=document.getElementById("adminBootCaption"),done=false;
+window.__adminBoot={show:function(t,c){done=false;if(title&&t)title.textContent=t;if(caption&&c)caption.textContent=c;if(screen){screen.classList.remove("is-leaving");screen.style.display="flex";}},hide:function(){if(done)return;done=true;if(screen){screen.classList.add("is-leaving");window.setTimeout(function(){screen.style.display="none";},360);}}};
+})();
+</script><header class="bar"><strong>Xuân Hiếu · Quản trị đề thi</strong><a href="index.html" aria-label="Quay lại trang chủ">← Quay lại trang chủ</a></header><main class="wrap"><section id="login" class="panel"><h1>Đăng nhập quản trị</h1><p class="muted">Chỉ tài khoản đã được cấp quyền quản trị mới truy cập được.</p><form id="loginForm"><div class="grid"><div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Nhập email quản trị" required></div><div><label>Mật khẩu Supabase Auth</label><input id="password" type="password" autocomplete="current-password" required></div></div><p><button class="btn">Đăng nhập</button> <button type="button" id="forgot" class="btn alt">Quên mật khẩu?</button></p></form><div id="loginMsg" class="muted"></div></section><section id="recovery" class="panel hidden"><h1>Đặt mật khẩu mới</h1><p class="muted">Nhập mật khẩu mới cho tài khoản quản trị của bạn.</p><form id="recoveryForm"><div class="grid"><div><label>Mật khẩu mới</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><div><label>Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password"></div></div><p><button class="btn">Lưu mật khẩu mới</button></p></form><div id="recoveryMsg" class="muted"></div></section><button type="button" id="adminSidebarBackdrop" class="admin-sidebar-backdrop" aria-label="Đóng danh mục"></button>
 <aside id="adminSidebar" class="admin-sidebar" aria-label="Danh mục quản trị">
  <div class="admin-sidebar-head">
   <div class="admin-brand-mark">✦</div>
@@ -755,21 +770,25 @@ const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co"
  if(error){msg("loginMsg","Đã đăng nhập nhưng không kiểm tra được quyền quản trị: "+error.message,true);return}
  if(p?.role!=="admin"){await db.auth.signOut();msg("loginMsg","Tài khoản này chưa được cấp quyền quản trị. Vui lòng kiểm tra hồ sơ profiles.",true);return}
  current=user;
+ $("who").textContent=(user.email||"")+" · Quản trị viên";
+ if(window.__adminBoot)window.__adminBoot.show("Đang tải dữ liệu quản trị","Đang đồng bộ thư viện đề, bản nháp và thiết lập website…");
+ await refresh();await loadHomepageCoverChoice();await loadGlobalQuizThemeChoice();await loadHomepageAnnouncement();
  $("login").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
- $("who").textContent=(user.email||"")+" · Quản trị viên";
- await refresh();await loadHomepageCoverChoice();await loadGlobalQuizThemeChoice();await loadHomepageAnnouncement();
+ if(window.__adminBoot)window.__adminBoot.hide();
 }
 async function guard(){
  try{
-  if(location.hash.includes("type=recovery")){await showRecovery();return}
+  if(location.hash.includes("type=recovery")){await showRecovery();if(window.__adminBoot)window.__adminBoot.hide();return}
   const {data,error}=await db.auth.getSession();
-  if(error){msg("loginMsg","Không đọc được phiên đăng nhập: "+error.message,true);return}
+  if(error){msg("loginMsg","Không đọc được phiên đăng nhập: "+error.message,true);if(window.__adminBoot)window.__adminBoot.hide();return}
   if(data?.session?.user)await enterAdmin(data.session.user);
- }catch(e){msg("loginMsg","Lỗi khởi tạo trang quản trị: "+(e?.message||e),true)}
+  else if(window.__adminBoot)window.__adminBoot.hide();
+ }catch(e){msg("loginMsg","Lỗi khởi tạo trang quản trị: "+(e?.message||e),true);if(window.__adminBoot)window.__adminBoot.hide()}
 }
 $("loginForm").onsubmit=async e=>{
  e.preventDefault();
+ if(window.__adminBoot)window.__adminBoot.show("Đang xác thực tài khoản","Đang kiểm tra quyền quản trị và tải dữ liệu…");
  const button=$("loginForm").querySelector('button[type="submit"],button:not([type])');
  if(button){button.disabled=true;button.textContent="Đang đăng nhập…"}
  msg("loginMsg","Đang xác thực tài khoản…");
@@ -778,7 +797,7 @@ $("loginForm").onsubmit=async e=>{
   if(error){msg("loginMsg","Không đăng nhập được: "+error.message,true);return}
   if(!data?.session||!data?.user){msg("loginMsg","Máy chủ không trả về phiên đăng nhập. Hãy tải lại trang và thử lại.",true);return}
   await enterAdmin(data.user);
- }catch(err){msg("loginMsg","Lỗi khi đăng nhập: "+(err?.message||err),true)}
+ }catch(err){msg("loginMsg","Lỗi khi đăng nhập: "+(err?.message||err),true);if(window.__adminBoot)window.__adminBoot.hide()}
  finally{if(button){button.disabled=false;button.textContent="Đăng nhập"}}
 };$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};$("quickDraft").onclick=()=>{$("status").value="draft";$("examForm").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("title").focus(),250)};async function loadGlobalQuizThemeChoice(){
  const {data,error}=await db.from("site_settings").select("setting_value").eq("setting_key","quiz_theme").maybeSingle();
@@ -1006,7 +1025,6 @@ guard();
  const reveal=(user)=>{
   const login=document.getElementById("login"),dash=document.getElementById("dashboard");
   if(login)login.classList.add("hidden");
-  if(dash)dash.classList.remove("hidden");
   const who=document.getElementById("who");
   if(who)who.textContent=(user.email||"")+" · Quản trị viên";
  };
@@ -1089,10 +1107,12 @@ guard();
   const {data,error}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
   if(error)throw new Error("Đăng nhập thành công nhưng không đọc được quyền admin: "+error.message);
   if(data?.role!=="admin")throw new Error("Tài khoản đã đăng nhập nhưng hồ sơ chưa có role=admin.");
-  reveal(user);
-  show("Đã đăng nhập và xác minh quyền quản trị.",false);
+  if(window.__adminBoot)window.__adminBoot.show("Đang tải dữ liệu quản trị","Đang đồng bộ thư viện đề, bản nháp và thiết lập website…");
   await loadAdminLists(db);
   if(typeof window.refresh==="function")try{await window.refresh();}catch(e){console.error("Main refresh failed",e);}
+  reveal(user);
+  show("Đã đăng nhập và xác minh quyền quản trị.",false);
+  if(window.__adminBoot)window.__adminBoot.hide();
  }
  document.addEventListener("submit",async function(e){
   if(!e.target||e.target.id!=="examForm")return;
@@ -1122,6 +1142,7 @@ guard();
  document.addEventListener("submit",async function(e){
   if(!e.target||e.target.id!=="loginForm")return;
   e.preventDefault();e.stopImmediatePropagation();
+  if(window.__adminBoot)window.__adminBoot.show("Đang xác thực tài khoản","Đang kiểm tra quyền quản trị và tải dữ liệu…");
   const button=e.target.querySelector('button[type="submit"],button:not([type])');
   if(button){button.disabled=true;button.textContent="Đang đăng nhập…";}
   show("Đang kết nối máy chủ xác thực…",false);
@@ -1134,7 +1155,7 @@ guard();
    if(error)throw new Error("Supabase từ chối đăng nhập: "+error.message);
    if(!data?.user||!data?.session)throw new Error("Máy chủ không trả về phiên đăng nhập.");
    await enter(data.user,db);
-  }catch(err){show("Không thể vào trang quản trị: "+(err&&err.message?err.message:String(err)),true);}
+  }catch(err){show("Không thể vào trang quản trị: "+(err&&err.message?err.message:String(err)),true);if(window.__adminBoot)window.__adminBoot.hide();}
   finally{if(button){button.disabled=false;button.textContent="Đăng nhập";}}
  },true);
  window.addEventListener("error",function(e){
@@ -1152,8 +1173,9 @@ guard();
    const {data,error}=await db.auth.getSession();
    if(error)throw error;
    if(data?.session?.user)await enter(data.session.user,db);
-  }catch(err){show("Không khôi phục được phiên đăng nhập: "+(err.message||String(err)),true);}
- }).catch(err=>show("Không khởi tạo được xác thực: "+(err.message||String(err)),true));
+   else if(window.__adminBoot)window.__adminBoot.hide();
+  }catch(err){show("Không khôi phục được phiên đăng nhập: "+(err.message||String(err)),true);if(window.__adminBoot)window.__adminBoot.hide();}
+ }).catch(err=>{show("Không khởi tạo được xác thực: "+(err.message||String(err)),true);if(window.__adminBoot)window.__adminBoot.hide();});
 
  // Independent import handlers: do not depend on the main admin script.
  let importRows=[],importDb=null;

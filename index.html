@@ -473,13 +473,19 @@ html.page-transition-enter.page-transition-ready::after {
   var KEY="xh-nav-transition";
   var LAST_KEY="xh-nav-last-background";
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var root=document.documentElement;
   var transitionData=null;
+  var navigating=false;
+
   try {
     transitionData=JSON.parse(sessionStorage.getItem(KEY)||"null");
     sessionStorage.removeItem(KEY);
   } catch(e) {}
-  if(transitionData&&!reduced){
-    var root=document.documentElement;
+
+  /* Các trang đã có màn hình khởi tạo riêng chỉ dùng MỘT lớp chờ,
+     tránh chạy nối tiếp hiệu ứng Sakura và boot screen. */
+  var hasDedicatedBoot=root.hasAttribute("data-nav-boot");
+  if(transitionData&&!reduced&&!hasDedicatedBoot){
     if(transitionData.bg){
       root.style.setProperty("--nav-sakura-image",'url("'+transitionData.bg+'")');
       try{sessionStorage.setItem(LAST_KEY,transitionData.bg);}catch(e){}
@@ -499,15 +505,18 @@ html.page-transition-enter.page-transition-ready::after {
     if(document.readyState==="complete") revealWhenReady();
     else window.addEventListener("load",revealWhenReady,{once:true});
   }
+
   if(reduced) return;
   document.addEventListener("click",function(event){
-    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+    if(navigating||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
     var link=event.target&&event.target.closest?event.target.closest("a[href]"):null;
     if(!link||link.hasAttribute("download")||(link.target&&link.target!=="_self")) return;
     var url;
     try{url=new URL(link.href,location.href);}catch(e){return;}
     if(url.origin!==location.origin||url.href===location.href) return;
-    if(url.pathname===location.pathname&&url.search===location.search&&url.hash) return;
+    if(url.pathname===location.pathname&&url.search===location.search) return;
+
+    navigating=true;
     event.preventDefault();
     var backgrounds=[
       "https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1800&q=85",
@@ -520,14 +529,20 @@ html.page-transition-enter.page-transition-ready::after {
     try{previous=sessionStorage.getItem(LAST_KEY)||"";}catch(e){}
     var choices=backgrounds.filter(function(src){return src!==previous;});
     var selected=choices[Math.floor(Math.random()*choices.length)]||backgrounds[0];
-    document.documentElement.style.setProperty("--nav-sakura-image",'url("'+selected+'")');
+    root.style.setProperty("--nav-sakura-image",'url("'+selected+'")');
     try{
       sessionStorage.setItem(KEY,JSON.stringify({at:Date.now(),bg:selected}));
       sessionStorage.setItem(LAST_KEY,selected);
     }catch(e){}
-    document.documentElement.classList.add("page-transition-leave");
+    root.classList.add("page-transition-leave");
     window.setTimeout(function(){location.href=url.href;},165);
   },true);
+
+  /* Resize chỉ thay đổi bố cục responsive, tuyệt đối không phát lại chuyển trang. */
+  window.addEventListener("resize",function(){
+    if(root.classList.contains("page-transition-leave")) return;
+    root.classList.remove("page-transition-leave");
+  },{passive:true});
 })();
 </script></head><body><header class="top"><div class="top-brand"><div class="brand">Luyện thi </div><div class="tag">Học tốt hôm nay – Vững vàng nghiệp vụ ngày mai!</div></div><div id="siteAnnouncement" class="site-announcement" hidden aria-label="Thông báo từ quản trị viên"><span id="siteAnnouncementText"></span></div><nav class="nav"><a class="active" href="index.html">▣ Thư viện đề thi</a><a href="quiz.html">▤ Luyện thi</a></nav></header><main><section class="hero"><div class="art">📚</div><div><div class="eyebrow">Hệ thống ôn luyện</div><h1>Thư viện đề thi</h1><p>Tổng hợp các bộ đề thi, giúp bạn ôn luyện hiệu quả</p><input id="search" class="search" placeholder="⌕  Tìm kiếm bộ đề thi... (ví dụ: tín dụng, nghiệp vụ, 2026)"></div></section><div class="filters"><button class="filter active" data-cat="all">▦ Tất cả</button><button class="filter" data-cat="Đề thi tổng hợp">▤ Đề thi tổng hợp</button><button class="filter" data-cat="Nghiệp vụ tín dụng">♧ Nghiệp vụ tín dụng</button><button class="filter" data-cat="Chuyên đề khác">★ Chuyên đề khác</button></div><div class="date-filters"><span class="date-label">Lọc ngày đăng:</span><label>Từ ngày <input id="dateFrom" type="date" aria-label="Từ ngày đăng"></label><label>Đến ngày <input id="dateTo" type="date" aria-label="Đến ngày đăng"></label><button id="clearDates" type="button">Xóa lọc ngày</button></div><div class="head"><div><h2>Danh sách bộ đề</h2><p>Chọn bộ đề bạn muốn ôn luyện</p></div><span id="count"></span></div><section id="cards" class="cards"><div class="empty">Đang tải thư viện đề thi…</div></section><div class="note">💡 Mỗi bộ đề có dữ liệu và tiến độ riêng. Khu vực quản trị dành cho người được cấp quyền.</div></main><footer>Học tập hôm nay – Thành công ngày mai　 ·　 <a href="admin.html">Quản trị hệ thống</a></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");let exams=[],cat="all";const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));function sakuraMarkup(){return '<div class="sakura-rain" aria-hidden="true">'+Array.from({length:18},(_,i)=>{const x=18+((i*37)%78),delay=-((i*1.73)%8.5).toFixed(2),duration=(5.8+((i*13)%29)/10).toFixed(2),drift=(-34+((i*23)%69))+'px',size=(11+((i*7)%7))+'px',rot=(-90+((i*47)%180))+'deg';return '<span style="--x:'+x+'%;--delay:'+delay+'s;--duration:'+duration+'s;--drift:'+drift+';--size:'+size+';--rot:'+rot+'">🌸</span>'}).join('')+'</div>'}

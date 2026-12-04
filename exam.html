@@ -2974,14 +2974,41 @@
       }
     }
 
+    // Chặn trạng thái chờ vô hạn nếu Supabase/API không phản hồi.
+    function withTimeout(promise, label, ms) {
+      let timer;
+      return Promise.race([
+        Promise.resolve(promise),
+        new Promise(function(_, reject) {
+          timer = setTimeout(function() {
+            reject(new Error(label + " quá thời gian chờ. Vui lòng tải lại trang hoặc thử lại sau."));
+          }, ms || 12000);
+        })
+      ]).finally(function() { clearTimeout(timer); });
+    }
+
+    // Lỗi khởi tạo luôn phải thoát trạng thái "Đang kiểm tra quyền truy cập".
     async function initApp() {
+      try {
+        await initAppCore();
+      } catch (error) {
+        console.error("Không thể khởi tạo bài thi:", error);
+        document.title = "Không thể kiểm tra quyền truy cập | Luyện thi Xuân Hiếu";
+        document.documentElement.classList.remove("exam-access-pending");
+        document.body.innerHTML = '<main class="exam-locked-screen" role="alert"><section class="exam-locked-card"><div class="exam-locked-icon" aria-hidden="true">⚠️</div><p class="exam-locked-eyebrow">KHÔNG THỂ TẢI BÀI THI</p><h1>Chưa xác minh được quyền truy cập</h1><p class="exam-locked-message">' + escapeHtml(error && error.message ? error.message : "Đã xảy ra lỗi kết nối.") + '</p><a class="exam-locked-home" href="' + escapeHtml(location.href) + '">Thử tải lại</a></section></main>';
+      } finally {
+        document.documentElement.classList.remove("exam-access-pending");
+      }
+    }
+
+    async function initAppCore() {
       if (!slug) {
         document.documentElement.classList.remove("exam-access-pending");
         document.getElementById("exam-title").textContent = "Không xác định được bộ đề";
         document.getElementById("question-stage").innerHTML = '<div class="empty-state"><h2 class="section-heading">Thiếu mã bộ đề</h2><p>Vui lòng quay lại thư viện và chọn bộ đề muốn luyện tập.</p></div>';
         return;
       }
-      const { data: examData, error: examError } = await db.from("exams").select("*").eq("slug", slug).eq("status", "published").single();
+      const { data: examData, error: examError } = await withTimeout(db.from("exams").select("*").eq("slug", slug).eq("status", "published").single(), "Tải thông tin bộ đề", 12000);
       if (examError || !examData) {
         document.documentElement.classList.remove("exam-access-pending");
         document.getElementById("exam-title").textContent = "Không tìm thấy bộ đề";
@@ -2989,13 +3016,17 @@
         return;
       }
       examRecord = examData;
-      // Kiểm tra quyền Admin trên mọi bộ đề theo slug, không chỉ một bài cụ thể.
-      // Tài khoản Admin đã xác thực được phép xem bài đang khóa; người dùng khác vẫn bị chặn.
-      const isAdmin = examRecord.is_locked === true ? await isCurrentUserAdmin() : false;
-      if (examRecord.is_locked === true && !isAdmin) {
+      // Mặc định mọi tài khoản đều nhìn thấy màn hình khóa khi bài đang khóa.
+      // Admin đã xác thực chỉ được vào xem khi chủ động chọn chế độ xem trước.
+      const isAdmin = examRecord.is_locked === true ? await withTimeout(isCurrentUserAdmin(), "Xác minh quyền Admin", 12000) : false;
+      const adminPreview = new URLSearchParams(location.search).get("admin_preview") === "1";
+      if (examRecord.is_locked === true && !(isAdmin && adminPreview)) {
         document.documentElement.classList.remove("exam-access-pending");
         document.title = "Bài ôn tập chưa được mở | Luyện thi Xuân Hiếu";
-        document.body.innerHTML = '<main class="exam-locked-screen" role="alertdialog" aria-modal="true" aria-labelledby="exam-locked-title"><section class="exam-locked-card"><div class="exam-locked-icon" aria-hidden="true">🔒</div><p class="exam-locked-eyebrow">THÔNG BÁO</p><h1 id="exam-locked-title">Bài ôn này hiện tại chưa được mở!</h1><p class="exam-locked-message">Vui lòng liên hệ Quản Trị <strong>(Xuân Hiếu)</strong> để được hỗ trợ mở bài ôn tập này.</p><div class="exam-locked-status"><span></span> Bài ôn tập đang bị khóa</div><a class="exam-locked-home" href="index.html">Quay lại thư viện bài ôn</a></section></main>';
+        const adminPreviewLink = isAdmin
+          ? '<a class="exam-locked-home" href="exam.html?slug=' + encodeURIComponent(slug) + '&amp;admin_preview=1">Tiếp tục xem bài với quyền Admin</a>'
+          : '';
+        document.body.innerHTML = '<main class="exam-locked-screen" role="alertdialog" aria-modal="true" aria-labelledby="exam-locked-title"><section class="exam-locked-card"><div class="exam-locked-icon" aria-hidden="true">🔒</div><p class="exam-locked-eyebrow">THÔNG BÁO</p><h1 id="exam-locked-title">Bài ôn này hiện tại chưa được mở!</h1><p class="exam-locked-message">Vui lòng liên hệ Quản Trị <strong>(Xuân Hiếu)</strong> để được hỗ trợ mở bài ôn tập này.</p><div class="exam-locked-status"><span></span> Bài ôn tập đang bị khóa</div>' + adminPreviewLink + '<a class="exam-locked-home" href="index.html">Quay lại thư viện bài ôn</a></section></main>';
         return;
       }
       ["sakura-night","midnight-glass","cyber-neon","snow-white","aurora"].forEach(function(name){document.body.classList.remove(name);});const themeClass={"sakura_night":"sakura-night","midnight_glass":"midnight-glass","cyber_neon":"cyber-neon","snow_white":"snow-white","aurora":"aurora"}[examRecord.theme];if(themeClass)document.body.classList.add(themeClass);
@@ -3003,7 +3034,7 @@
       document.getElementById("exam-title").textContent = examRecord.title;
       document.getElementById("exam-meta").textContent = (examRecord.category || "BỘ ĐỀ LUYỆN THI");
       document.querySelector(".standfirst").textContent = examRecord.description || "Làm bài, theo dõi tiến độ và xem giải thích – viện dẫn cho từng câu hỏi.";
-      const { data: rows, error: questionError } = await db.from("questions").select("*").eq("exam_id", examRecord.id).order("question_number", { ascending: true });
+      const { data: rows, error: questionError } = await withTimeout(db.from("questions").select("*").eq("exam_id", examRecord.id).order("question_number", { ascending: true }), "Tải danh sách câu hỏi", 12000);
       if (questionError) {
         document.documentElement.classList.remove("exam-access-pending");
         document.getElementById("question-stage").innerHTML = '<div class="empty-state"><h2 class="section-heading">Không tải được câu hỏi</h2><p>' + escapeHtml(questionError.message) + '</p></div>';

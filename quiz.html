@@ -395,25 +395,6 @@
       gap: var(--space-md);
       animation: fadeUp var(--dur-short) var(--ease-out);
     }
-    /* Chưa trả lời + đã đánh dấu: tô vàng toàn bộ thẻ câu hỏi. */
-    .question-card.is-flagged-unanswered {
-      background: #fff4c2;
-      border-color: #e5b800;
-      box-shadow: inset 5px 0 0 #e5b800, 0 2px 12px rgba(180, 135, 0, .10);
-    }
-    .question-card.is-flagged-unanswered .q-header { border-bottom-color: #e5b800; }
-    /* Đã trả lời + đã đánh dấu: giữ màu đúng/sai, chỉ hiện vạch vàng ở góc. */
-    .question-card.is-flagged-answered::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 42px;
-      height: 5px;
-      border-radius: 0 var(--rounded-lg) 0 4px;
-      background: #e5b800;
-      pointer-events: none;
-    }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -4957,10 +4938,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
           + `<button type="button" aria-label="Câu tiếp theo" ` + (posIndex >= totalFiltered - 1 ? `disabled` : ``) + ` onclick="stepQuestion(1)">›</button>`
           + `</div>`
         : ``;
-      const flagStateClass = isFlagged
-        ? (isAnswered ? `is-flagged-answered` : `is-flagged-unanswered`)
-        : ``;
-      return `<article class="question-card ` + flagStateClass + `" id="q-card-` + item.id + `">`
+      return `<article class="question-card" id="q-card-` + item.id + `">`
         + `<div class="q-header">`
         + `<div class="q-meta-left">`
         + `<span class="q-index-badge">Câu ` + item.id + `</span>`

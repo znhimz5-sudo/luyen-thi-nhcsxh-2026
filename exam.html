@@ -2199,14 +2199,6 @@
     }
 
     /* Keep exam content hidden until access has been confirmed. */
-    html.exam-access-pending body { visibility: hidden !important; }
-    html.exam-access-pending::before {
-      content: "Đang kiểm tra quyền truy cập…";
-      position: fixed; inset: 0; z-index: 2147483647;
-      display: grid; place-items: center; padding: 24px;
-      background: #fff8fc; color: #8d3568;
-      font: 600 15px/1.5 "Plus Jakarta Sans", sans-serif;
-    }
 </style>
 <style>
 .exam-locked-screen{min-height:100vh;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(circle at 15% 10%,rgba(244,182,208,.25),transparent 34%),radial-gradient(circle at 85% 90%,rgba(175,190,255,.22),transparent 36%),linear-gradient(145deg,#fff8fb,#f5f7ff 55%,#fff)}
@@ -3067,14 +3059,14 @@ html.exam-access-pending #examBootScreen{display:flex}
 
     async function initAppCore() {
       if (!slug) {
-        document.documentElement.classList.remove("exam-access-pending");
+
         document.getElementById("exam-title").textContent = "Không xác định được bộ đề";
         document.getElementById("question-stage").innerHTML = '<div class="empty-state"><h2 class="section-heading">Thiếu mã bộ đề</h2><p>Vui lòng quay lại thư viện và chọn bộ đề muốn luyện tập.</p></div>';
         return;
       }
       const { data: examData, error: examError } = await withTimeout(db.from("exams").select("*").eq("slug", slug).eq("status", "published").single(), "Tải thông tin bộ đề", 12000);
       if (examError || !examData) {
-        document.documentElement.classList.remove("exam-access-pending");
+
         document.getElementById("exam-title").textContent = "Không tìm thấy bộ đề";
         document.getElementById("question-stage").innerHTML = '<div class="empty-state"><h2 class="section-heading">Bộ đề không tồn tại hoặc chưa được xuất bản</h2><p>Vui lòng quay lại thư viện đề thi.</p></div>';
         return;
@@ -3085,7 +3077,7 @@ html.exam-access-pending #examBootScreen{display:flex}
       const isAdmin = examRecord.is_locked === true ? await withTimeout(isCurrentUserAdmin(), "Xác minh quyền Admin", 12000) : false;
       const adminPreview = new URLSearchParams(location.search).get("admin_preview") === "1";
       if (examRecord.is_locked === true && !(isAdmin && adminPreview)) {
-        document.documentElement.classList.remove("exam-access-pending");
+
         document.title = "Bài ôn tập chưa được mở | Luyện thi Xuân Hiếu";
         const adminPreviewLink = isAdmin
           ? '<a class="exam-locked-home exam-locked-login" href="exam.html?slug=' + encodeURIComponent(slug) + '&amp;admin_preview=1">Tiếp tục xem bài với quyền Admin</a>'
@@ -3100,7 +3092,7 @@ html.exam-access-pending #examBootScreen{display:flex}
       document.querySelector(".standfirst").textContent = examRecord.description || "Làm bài, theo dõi tiến độ và xem giải thích – viện dẫn cho từng câu hỏi.";
       const { data: rows, error: questionError } = await withTimeout(db.from("questions").select("*").eq("exam_id", examRecord.id).order("question_number", { ascending: true }), "Tải danh sách câu hỏi", 12000);
       if (questionError) {
-        document.documentElement.classList.remove("exam-access-pending");
+
         document.getElementById("question-stage").innerHTML = '<div class="empty-state"><h2 class="section-heading">Không tải được câu hỏi</h2><p>' + escapeHtml(questionError.message) + '</p></div>';
         return;
       }
@@ -3165,7 +3157,6 @@ html.exam-access-pending #examBootScreen{display:flex}
       if (selFilter) selFilter.value = state.filter;
       if (btnShuffle) btnShuffle.textContent = `Xáo thứ tự: ` + (state.shuffle ? `Bật` : `Tắt`);
 
-      document.documentElement.classList.remove("exam-access-pending");
       render();
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
         window.notebookAppApi.notifyAppReady();

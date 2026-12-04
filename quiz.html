@@ -2399,6 +2399,8 @@ html.exam-locked-html body.exam-locked-body{background:#f8f7fc!important;color:#
   filter:saturate(1.3) brightness(1.04);
   box-shadow:0 0 0 1px rgba(255,255,255,.28) inset,0 3px 9px rgba(194,91,157,.28),0 0 15px rgba(224,83,190,.3);
 }
+.exam-locked-login{background:linear-gradient(115deg,#342044 0%,#60406f 48%,#8b5b9b 100%);box-shadow:0 8px 22px rgba(81,48,102,.22),inset 0 1px 0 rgba(255,255,255,.2)}
+.exam-locked-login:hover,.exam-locked-login:focus-visible{background:linear-gradient(115deg,#49305e,#87529a 55%,#bd65a8)}
 .exam-locked-home:focus-visible{outline:3px solid #d77bb2;outline-offset:5px}
 @media(hover:none){.exam-locked-home:active{filter:brightness(1.08)}}
 
@@ -5397,8 +5399,12 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
           console.warn("Không thể xác minh quyền Admin; áp dụng khóa cho khách:", authCheckError);
         }
 
-        // Khách và tài khoản thường bị chặn; Admin đã xác thực vẫn được vào.
-        if (exams[0].is_locked === true && !isAdmin) return { locked: true, changed: 0 };
+        // Bài đang khóa luôn hiện màn hình thông báo cho mọi tài khoản.
+        // Admin đã xác thực chỉ vào tiếp khi chủ động bấm nút xem bài với quyền Admin.
+        const adminPreview = new URLSearchParams(location.search).get("admin_preview") === "1";
+        if (exams[0].is_locked === true && !(isAdmin && adminPreview)) {
+          return { locked: true, isAdmin, changed: 0 };
+        }
 
         // Áp dụng giao diện đã chọn trong Admin cho trang luyện thi chính.
         const themeClasses = ["sakura-night", "midnight-glass", "cyber-neon", "snow-white", "aurora"];
@@ -5467,7 +5473,10 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
         }
         document.title = "Bài ôn tập chưa được mở | Luyện thi Xuân Hiếu";
         document.body.classList.add("exam-locked-body");
-        document.body.innerHTML = '<main class="exam-locked-screen" role="alertdialog" aria-modal="true" aria-labelledby="exam-locked-title"><section class="exam-locked-card"><div class="exam-locked-icon" aria-hidden="true">🔒</div><p class="exam-locked-eyebrow">THÔNG BÁO</p><h1 id="exam-locked-title">Bài ôn này hiện tại chưa được mở!</h1><p class="exam-locked-message">Vui lòng liên hệ Quản Trị <strong>(Xuân Hiếu- 0389998053)</strong> để được hỗ trợ mở bài ôn tập này.</p><div class="exam-locked-status"><span></span> Bài ôn tập đang bị khóa</div><a class="exam-locked-home" href="index.html">Quay lại thư viện bài ôn</a></section></main>';
+        const adminPreviewLink = examAccess.isAdmin
+          ? '<a class="exam-locked-home exam-locked-login" href="quiz.html?admin_preview=1">Tiếp tục xem bài với quyền Admin</a>'
+          : '';
+        document.body.innerHTML = '<main class="exam-locked-screen" role="alertdialog" aria-modal="true" aria-labelledby="exam-locked-title"><section class="exam-locked-card"><div class="exam-locked-icon" aria-hidden="true">🔒</div><p class="exam-locked-eyebrow">THÔNG BÁO</p><h1 id="exam-locked-title">Bài ôn này hiện tại chưa được mở!</h1><p class="exam-locked-message">Vui lòng liên hệ Quản Trị <strong>(Xuân Hiếu- 0389998053)</strong> để được hỗ trợ mở bài ôn tập này.</p><div class="exam-locked-status"><span></span> Bài ôn tập đang bị khóa</div>' + adminPreviewLink + '<a class="exam-locked-home exam-locked-login" href="index.html">Quay lại thư viện bài ôn</a></section></main>';
         return;
       }
       // Chỉ tiếp tục khi bài đã được xác nhận là đang mở.

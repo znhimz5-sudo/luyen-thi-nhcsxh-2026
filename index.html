@@ -426,7 +426,7 @@ html::before {
   content:""; position:fixed; inset:0; z-index:2147483647;
   pointer-events:none; opacity:0;
   background:
-    linear-gradient(115deg,rgba(20,8,27,.84),rgba(53,15,49,.68) 54%,rgba(22,15,43,.78)),
+    linear-gradient(115deg,rgba(42,8,35,.78),rgba(116,24,82,.62) 54%,rgba(39,16,57,.76)),
     var(--nav-sakura-image, url("https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1800&q=85")) center 46%/cover no-repeat;
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
 }
@@ -520,10 +520,9 @@ html.page-transition-enter.page-transition-ready::after {
     event.preventDefault();
     var backgrounds=[
       "https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1800&q=85",
-      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1800&q=85",
-      "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1800&q=85",
-      "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=85",
-      "https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1800&q=85"
+      "https://images.unsplash.com/photo-1590490298252-df12f5b8c2ca?auto=format&fit=crop&w=1800&q=85",
+      "https://images.unsplash.com/photo-1775315877321-9d69fc83af40?auto=format&fit=crop&w=1800&q=85",
+      "https://images.unsplash.com/photo-1781377654855-bc8710012d00?auto=format&fit=crop&w=1800&q=85"
     ];
     var previous="";
     try{previous=sessionStorage.getItem(LAST_KEY)||"";}catch(e){}

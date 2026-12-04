@@ -5457,7 +5457,7 @@ Viện dẫn: Điểm đ khoản 2.2 mục 2 Mục III văn bản số 4368/HD-N
       const examAccess = await Promise.race([
         syncPublishedCorrectAnswers(),
         new Promise((_, reject) => setTimeout(() => reject(new Error("Quá thời gian xác minh quyền truy cập. Vui lòng tải lại trang.")), 12000))
-      ]);
+      ]).catch(error => ({ locked: true, verificationFailed: true, error: error && error.message ? error.message : "Không thể xác minh quyền truy cập." }));
       if (examAccess && examAccess.locked) {
         document.documentElement.classList.remove("exam-access-pending");
         if (examAccess.verificationFailed) {

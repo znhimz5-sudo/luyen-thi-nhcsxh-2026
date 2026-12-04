@@ -662,6 +662,65 @@ body:has(#dashboard:not(.hidden))>.bar{display:none}body:has(#dashboard:not(.hid
 @media(prefers-reduced-motion:reduce){
  #dashboard input,#dashboard select,#dashboard textarea,#dashboard .btn,#dashboard .overview-shortcuts button{transition:none!important}
 }
+
+/* Sakura Night — unify the whole admin surface, not just input borders */
+body:has(#dashboard:not(.hidden)){background:#f6edf6!important;color:#49334c}
+#dashboard.admin-shell .admin-workspace{background:linear-gradient(145deg,#f7eff8 0%,#f4eaf4 48%,#f9eef5 100%)!important}
+#dashboard.admin-shell .admin-topbar{background:rgba(250,239,249,.94)!important;border-color:#e5cde1!important}
+#dashboard.admin-shell .admin-content .panel,
+#dashboard.admin-shell .admin-content .admin-view{
+ background:linear-gradient(145deg,#fff4fb 0%,#f6eafb 55%,#fceef6 100%)!important;
+ border:1px solid #e6c4df!important;
+ box-shadow:0 10px 28px rgba(113,65,112,.10),inset 0 1px rgba(255,255,255,.8)!important;
+ color:#503653!important;
+}
+#dashboard.admin-shell .admin-content .panel h1,
+#dashboard.admin-shell .admin-content .panel h2,
+#dashboard.admin-shell .admin-content .panel h3{color:#633e65!important}
+#dashboard.admin-shell .admin-content .panel .muted,
+#dashboard.admin-shell .admin-content .panel small{color:#987795!important}
+#dashboard.admin-shell input:not([type=checkbox]):not([type=radio]):not([type=file]),
+#dashboard.admin-shell select,
+#dashboard.admin-shell textarea{
+ background:linear-gradient(135deg,#f8eafa,#fceaf4)!important;
+ color:#503653!important;border:1px solid #dfb9d8!important;
+ box-shadow:inset 0 1px 3px rgba(112,62,109,.06)!important;
+}
+#dashboard.admin-shell input::placeholder,
+#dashboard.admin-shell textarea::placeholder{color:#a984a4!important}
+#dashboard.admin-shell input:focus,
+#dashboard.admin-shell select:focus,
+#dashboard.admin-shell textarea:focus{
+ background:linear-gradient(135deg,#fff0f9,#f4e9fc)!important;
+ border-color:#c96ba9!important;box-shadow:0 0 0 3px rgba(201,107,169,.19)!important
+}
+#dashboard.admin-shell input[type=file]{background:linear-gradient(135deg,#f8eafa,#fceaf4)!important;border-color:#d7a7ce!important}
+#dashboard.admin-shell .overview-welcome,
+#dashboard.admin-shell .overview-shortcuts button{
+ background:linear-gradient(120deg,#f7ddec,#eadcf8)!important;border-color:#e4c0dc!important;color:#70476d!important
+}
+#dashboard.admin-shell .admin-content .panel .row,
+#dashboard.admin-shell .admin-content .panel p{color:#634c65}
+#dashboard.admin-shell .admin-content .panel table,
+#dashboard.admin-shell .admin-content .panel th,
+#dashboard.admin-shell .admin-content .panel td{border-color:#e7cce2!important;color:#593e5b}
+#dashboard.admin-shell .admin-content .panel th{background:#f0dff0!important}
+#dashboard.admin-shell .admin-content .panel tr:nth-child(even){background:rgba(246,226,243,.48)!important}
+#dashboard.admin-shell .admin-content .panel .btn.alt{
+ background:linear-gradient(120deg,#f6e5f4,#eadff7)!important;border-color:#dfc0dd!important;color:#744d76!important
+}
+#dashboard.admin-shell .admin-content .panel .btn.warn{
+ background:linear-gradient(120deg,#f8e4c9,#f5d8e8)!important;color:#87552f!important;border-color:#e9c6b5!important
+}
+#dashboard.admin-shell .admin-content .panel .btn.danger{
+ background:linear-gradient(120deg,#d96f9e,#aa5b91)!important;color:#fff!important
+}
+#dashboard.admin-shell .admin-content .panel [style*="background:#fff"],
+#dashboard.admin-shell .admin-content .panel [style*="background: #fff"],
+#dashboard.admin-shell .admin-content .panel [style*="background:white"],
+#dashboard.admin-shell .admin-content .panel [style*="background: white"]{
+ background:linear-gradient(135deg,#f9eafa,#fcebf5)!important
+}
 </style></head><body><header class="bar"><strong>Xuân Hiếu · Quản trị đề thi</strong><a href="index.html" aria-label="Quay lại trang chủ">← Quay lại trang chủ</a></header><div class="wrap"><section id="login" class="panel"><h1>Đăng nhập quản trị</h1><p class="muted">Chỉ tài khoản đã được cấp quyền quản trị mới truy cập được.</p><form id="loginForm"><div class="grid"><div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Nhập email quản trị" required></div><div><label>Mật khẩu Supabase Auth</label><input id="password" type="password" autocomplete="current-password" required></div></div><p><button class="btn">Đăng nhập</button> <button type="button" id="forgot" class="btn alt">Quên mật khẩu?</button></p></form><div id="loginMsg" class="muted"></div></section><section id="recovery" class="panel hidden"><h1>Đặt mật khẩu mới</h1><p class="muted">Nhập mật khẩu mới cho tài khoản quản trị của bạn.</p><form id="recoveryForm"><div class="grid"><div><label>Mật khẩu mới</label><input id="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><div><label>Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password"></div></div><p><button class="btn">Lưu mật khẩu mới</button></p></form><div id="recoveryMsg" class="muted"></div></section><div id="dashboard" class="hidden admin-shell"><aside class="admin-sidebar" id="adminSidebar" aria-label="Điều hướng quản trị"><div class="sidebar-brand"><div class="brand-mark">🌸</div><div><b>XUÂN HIẾU</b><small>ADMIN WORKSPACE</small></div></div><div class="sidebar-caption">WORKSPACE</div><nav class="admin-nav"><button type="button" class="admin-nav-item active" data-admin-target="adminOverview"><span class="nav-icon">⌂</span><span>Tổng quan</span></button><div class="sidebar-caption">QUẢN LÝ BÀI ÔN</div><button type="button" class="admin-nav-item" data-admin-target="createExamPanel"><span class="nav-icon">＋</span><span>Tạo bộ đề mới</span></button><button type="button" class="admin-nav-item" data-admin-target="importExamPanel"><span class="nav-icon">⇧</span><span>Nhập Word / JSON</span></button><button type="button" class="admin-nav-item" data-admin-target="draftPanel"><span class="nav-icon">▤</span><span>Bài đăng nháp</span></button><button type="button" class="admin-nav-item" data-admin-target="libraryPanel"><span class="nav-icon">▣</span><span>Quản lý thư viện</span></button><div class="sidebar-caption">TÙY CHỈNH WEBSITE</div><button type="button" class="admin-nav-item" data-admin-target="globalQuizThemePanel"><span class="nav-icon">✧</span><span>Giao diện luyện thi</span></button><button type="button" class="admin-nav-item" data-admin-target="homepageCoverPanel"><span class="nav-icon">▧</span><span>Ảnh bìa trang chủ</span></button><button type="button" class="admin-nav-item" data-admin-target="announcementPanel"><span class="nav-icon">◉</span><span>Thông báo</span></button></nav><div class="sidebar-bottom"><div class="sidebar-status"><span></span> Hệ thống quản trị</div><a href="index.html">← Về trang chủ</a></div></aside><div class="admin-workspace"><header class="admin-topbar"><button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Mở menu">☰</button><div class="topbar-title"><span>Không gian quản trị</span><small id="adminBreadcrumb">Tổng quan</small></div><div class="topbar-actions"><span class="admin-online"><i></i> Đang hoạt động</span><button id="logout" class="btn alt">Đăng xuất</button></div></header><main class="admin-content"><section class="panel admin-view" id="adminOverview"><div class="row" style="justify-content:space-between"><div><h1>Bảng điều khiển</h1><div id="who" class="muted"></div></div><div class="row"><button type="button" id="quickDraft" class="btn">＋ Tạo bài ôn nháp</button></div></div><div class="overview-welcome"><div><b>Chào mừng trở lại!</b><p>Quản lý nội dung ôn tập và cấu hình website tại một nơi.</p></div><span>🌸</span></div><div class="overview-shortcuts"><button type="button" data-admin-target="createExamPanel">＋ Tạo bộ đề</button><button type="button" data-admin-target="libraryPanel">▣ Mở thư viện</button><button type="button" data-admin-target="announcementPanel">◉ Đăng thông báo</button></div></section><section class="panel admin-view" id="createExamPanel"><h2>Tạo bộ đề mới</h2><form id="examForm"><div class="grid"><div><label>Tên bộ đề</label><input id="title" required placeholder="Ví dụ: Bộ đề ôn luyện – Bộ đề bổ sung"></div><div><label>Mã định danh (slug, không dấu)</label><input id="slug" required placeholder="bo-de-on-luyen-bo-de-bo-sung"></div><div><label>Nhóm đề thi</label><select id="category"><option>Đề thi tổng hợp</option><option>Nghiệp vụ tín dụng</option><option>Chuyên đề khác</option></select></div><div><label>Trạng thái</label><select id="status"><option value="draft">📝 Bản nháp</option><option value="published">🚀 Xuất bản</option><option value="important">⭐ Quan trọng</option><option value="active">🟢 Đang sử dụng</option></select></div><div><label>Giao diện bộ đề</label><select id="theme"><option value="basic" selected>🌿 Cơ bản</option><option value="sakura_night">🌸 Sakura Night</option><option value="midnight_glass">🌌 Midnight Glass – Đen kính</option><option value="cyber_neon">⚡ Cyber Neon – Công nghệ</option><option value="snow_white">❄️ Snow White – Trắng tối giản</option><option value="aurora">🌈 Aurora – Cực quang</option></select><small class="muted">Chọn nền hiển thị riêng cho trang làm bài của bộ đề này.</small></div></div><p><label>Mô tả</label><input id="description" placeholder="Mô tả ngắn về bộ đề"></p><p><label>Ghi chú nguồn dữ liệu</label><textarea id="source" style="min-height:75px" placeholder="Tài liệu, văn bản viện dẫn, ghi chú nguồn..."></textarea></p><button class="btn">Tạo bộ đề</button></form></section><section class="panel admin-view" id="importExamPanel"><h2>Nhập bộ đề từ Word hoặc JSON</h2><p class="muted">Tải file Word (.docx) hoặc dán JSON. Với Word, chữ màu đỏ trong phương án A/B/C/D được nhận diện là đáp án đúng. Hệ thống sẽ tạo bản xem trước; chỉ lưu khi bạn xác nhận.</p><label>Bộ đề đích</label><select id="targetExam"></select><div class="grid"><div><label>Chọn file Word (.docx)</label><input id="docxFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div><div><label>Hoặc nhập file JSON</label><input id="jsonFile" type="file" accept=".json,application/json"></div></div><p><label>Hoặc dán dữ liệu JSON</label><textarea id="json" placeholder='[{"question_number":1,"question_text":"Nội dung câu hỏi?","options":["Phương án A","Phương án B","Phương án C","Phương án D"],"correct_option":0,"explanation":"Giải thích đáp án","citation":"Văn bản viện dẫn","topic":"Chuyên đề 1"}]'></textarea></p><div class="row"><button type="button" id="parseDocx" class="btn alt">Đọc file Word</button><button type="button" id="parseJson" class="btn alt">Đọc JSON</button></div><div id="importMsg" class="muted"></div><div id="preview" class="hidden" style="margin-top:18px"><div class="msg" id="previewSummary"></div><div id="previewErrors"></div><div id="previewRows" style="max-height:520px;overflow:auto;border:1px solid #dce8e1;border-radius:10px;padding:12px"></div><p class="row"><button type="button" id="confirmImport" class="btn" disabled>Xác nhận và lưu bộ đề</button><button type="button" id="cancelPreview" class="btn alt">Hủy bản xem trước</button></p></div></section><section class="panel admin-view" id="draftPanel"><h2>3. Bài đăng nháp</h2><p class="muted">Xem lại nội dung câu hỏi, đáp án, giải thích và viện dẫn trước khi xuất bản.</p><div id="draftList">Đang tải bản nháp…</div><div id="draftPreview" class="hidden" style="margin-top:18px"><div class="row" style="justify-content:space-between"><h2 id="draftPreviewTitle">Xem trước bản nháp</h2><button type="button" class="btn alt" id="closeDraftPreview">Đóng xem trước</button></div><div id="draftPreviewMeta" class="muted"></div><div id="draftQuestionRows" style="margin-top:12px"></div><div class="row" style="margin-top:16px"><button type="button" class="btn" id="publishDraftPreview">Xuất bản bộ đề này</button></div></div></section><section class="panel admin-view" id="libraryPanel"><h2>Quản lý thư viện</h2><div class="row library-tabs" role="group" aria-label="Lọc thư viện"><button type="button" class="btn" data-library-filter="published" aria-pressed="true">🚀 Xuất bản</button><button type="button" class="btn alt" data-library-filter="draft" aria-pressed="false">📝 Bản nháp</button></div><div id="answerEditor" class="answer-editor">
  <div class="answer-editor-head"><div><h3>🛠 Sửa đáp án câu trắc nghiệm</h3><p class="muted">Chọn bộ đề, tìm câu cần điều chỉnh và lưu đáp án đúng. Chỉ thay đổi đáp án, không sửa nội dung câu hỏi hay giải thích.</p></div><span class="answer-editor-tag">Cập nhật trực tiếp</span></div>
  <div class="answer-editor-controls">

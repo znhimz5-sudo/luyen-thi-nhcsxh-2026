@@ -130,7 +130,6 @@ footer a{color:#6ee7b7}
 @keyframes heroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 
-
 /* ===== SAKURA NIGHT — homepage theme ===== */
 :root{
  --g:#ec4899;--d:#be185d;--p:#26142e;--ink:#fff2fb;--muted:#c3aabd;
@@ -237,7 +236,6 @@ footer a{color:#f9a8d4}
 @media(prefers-reduced-motion:no-preference){.hero{animation:heroIn .75s cubic-bezier(.2,.8,.2,1) both}}
 @media(max-width:560px){.top{background:rgba(17,10,25,.94)}.hero{border-radius:20px}.card{border-radius:17px}}
 
-
 /* Sakura petals on hover — larger pink blossoms, decorative only */
 .card{position:relative;overflow:hidden}
 .card::before,.card::after{
@@ -306,8 +304,6 @@ footer a{color:#f9a8d4}
  }
 }
 
-
-
 /* Sakura distribution: petals across the center and right side */
 .card::before{
   left:50%;
@@ -354,7 +350,6 @@ footer a{color:#f9a8d4}
     145px 158px 0 #f9a8d4;
   filter:none;
 }
-
 
 /* All blossoms begin near the top edge and fall down together */
 .card::before{
@@ -404,7 +399,6 @@ footer a{color:#f9a8d4}
  100%{transform:translate3d(var(--drift),475px,0) rotate(calc(var(--rot) + 390deg)) scale(.88);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.card:hover .sakura-rain,.card:focus-within .sakura-rain{opacity:0}}
-
 
 /* ===== PREMIUM ANNOUNCEMENT BAR ===== */
 .top{gap:clamp(12px,1.8vw,26px)}

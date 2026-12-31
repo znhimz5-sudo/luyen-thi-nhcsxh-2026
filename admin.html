@@ -75,7 +75,6 @@ textarea{min-height:190px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
   #dashboard #targetExam{max-width:560px}
 }
 
-
 /* ===== Premium admin visual refresh — presentation only ===== */
 :root{
  --bg:#f3f6fb;--surface:#fff;--text:#14213d;--muted:#718096;--line:#e5eaf2;
@@ -367,7 +366,6 @@ input[type=file]::file-selector-button{color:#ffd5e9;background:#542044}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(max-width:700px){.bar{background:rgba(17,10,25,.96)}}
 
-
 /* Compact question-number picker: show details only after selection */
 .answer-question-picker{padding:13px;border:1px solid rgba(244,174,218,.18);border-radius:12px;background:rgba(12,8,20,.55)}
 .answer-question-picker-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px;color:#fff0fa;font-size:13px}
@@ -438,7 +436,6 @@ input[type=file]::file-selector-button{color:#ffd5e9;background:#542044}
 }
 @media(max-width:420px){#examList .admin-record{flex-wrap:wrap}#examList .record-tools{width:100%;flex-direction:row;justify-content:space-between}#examList .record-menu-panel{grid-template-columns:1fr 1fr}}
 
-
 /* ===== Flow-based responsive dropdown: never cover other exam rows ===== */
 #examList .admin-record:has(.record-menu[open]),
 #draftList .admin-record:has(.record-menu[open]){
@@ -480,7 +477,6 @@ input[type=file]::file-selector-button{color:#ffd5e9;background:#542044}
  #draftList .record-menu-panel .btn[data-id],
  #draftList .record-menu-panel .btn[data-fb-status]{grid-column:auto}
 }
-
 
 /* ===== Unified dark admin controls ===== */
 /* Match theme selector and library actions to the existing plum / Sakura admin skin. */
@@ -556,7 +552,6 @@ input[type=file]::file-selector-button{color:#ffd5e9;background:#542044}
   background:rgba(205,40,91,.36)!important;
   border-color:rgba(255,133,166,.6)!important;
 }
-
 
 /* ===== Admin sidebar navigation: preserve the existing dashboard panels ===== */
 .wrap:has(#dashboard:not(.hidden)){
@@ -839,7 +834,7 @@ window.__adminBoot={show:function(t,c){done=false;if(title&&t)title.textContent=
  <div class="row" style="margin-top:12px"><button type="button" class="btn" id="saveHomepageAnnouncement">💾 Lưu và hiển thị thông báo</button><button type="button" class="btn alt" id="clearHomepageAnnouncement">Tắt thông báo</button></div>
  <div id="homepageAnnouncementMsg" class="muted" role="status" style="margin-top:10px">Đang tải nội dung thông báo hiện tại…</div>
  </section></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.ensureJSZip=window.ensureJSZip||function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(window.__jszipPromise)return window.__jszipPromise;window.__jszipPromise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";script.onload=()=>window.JSZip?resolve(window.JSZip):reject(new Error("Không khởi tạo được thư viện JSZip."));script.onerror=()=>reject(new Error("Không tải được thư viện đọc DOCX. Hãy kiểm tra kết nối mạng và thử lại."));document.head.appendChild(script);});return window.__jszipPromise;};</script><script>
-const db=window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");let current=null,all=[];const $=id=>document.getElementById(id),msg=(id,t,err=false)=>{$(id).textContent=t;$(id).className=err?'msg err':'msg'};const recoveryUrl=window.location.origin+"/admin.html";async function showRecovery(){ $("login").classList.add("hidden"); $("recovery").classList.remove("hidden"); $("dashboard").classList.add("hidden"); }$("forgot").onclick=async()=>{let email=$("email").value.trim();if(!email){msg("loginMsg","Nhập email trước khi yêu cầu đặt lại mật khẩu.",true);return}let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:recoveryUrl});msg("loginMsg",error?error.message:"Đã gửi email khôi phục. Hãy mở email mới nhất để đặt mật khẩu.");};$("recoveryForm").onsubmit=async e=>{e.preventDefault();let p=$("newPassword").value;if(p!==$("confirmPassword").value){msg("recoveryMsg","Hai mật khẩu không trùng khớp.",true);return}let {error}=await db.auth.updateUser({password:p});if(error){msg("recoveryMsg",error.message,true);return}await db.auth.signOut();msg("recoveryMsg","Đã đổi mật khẩu. Bạn có thể quay lại đăng nhập bằng mật khẩu mới.");$("recoveryForm").reset();$("recovery").classList.add("hidden");$("login").classList.remove("hidden");};async function enterAdmin(user){
+const db=window.__adminDb||window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb");window.__adminDb=db;let current=null,all=[];const $=id=>document.getElementById(id),msg=(id,t,err=false)=>{$(id).textContent=t;$(id).className=err?'msg err':'msg'};const recoveryUrl=window.location.origin+"/admin.html";async function showRecovery(){ $("login").classList.add("hidden"); $("recovery").classList.remove("hidden"); $("dashboard").classList.add("hidden"); }$("forgot").onclick=async()=>{let email=$("email").value.trim();if(!email){msg("loginMsg","Nhập email trước khi yêu cầu đặt lại mật khẩu.",true);return}let {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:recoveryUrl});msg("loginMsg",error?error.message:"Đã gửi email khôi phục. Hãy mở email mới nhất để đặt mật khẩu.");};$("recoveryForm").onsubmit=async e=>{e.preventDefault();let p=$("newPassword").value;if(p!==$("confirmPassword").value){msg("recoveryMsg","Hai mật khẩu không trùng khớp.",true);return}let {error}=await db.auth.updateUser({password:p});if(error){msg("recoveryMsg",error.message,true);return}await db.auth.signOut();msg("recoveryMsg","Đã đổi mật khẩu. Bạn có thể quay lại đăng nhập bằng mật khẩu mới.");$("recoveryForm").reset();$("recovery").classList.add("hidden");$("login").classList.remove("hidden");};async function enterAdmin(user){
  if(!user){msg("loginMsg","Đăng nhập chưa tạo được phiên. Hãy kiểm tra lại kết nối và thử lại.",true);return}
  let {data:p,error}=await db.from("profiles").select("role,display_name").eq("id",user.id).maybeSingle();
  if(error){msg("loginMsg","Đã đăng nhập nhưng không kiểm tra được quyền quản trị: "+error.message,true);return}
@@ -1091,305 +1086,6 @@ $("confirmImport").onclick=async()=>{
 guard();
 </script>
 <script>
-/* Independent admin-login fallback: runs even if the main admin script has a syntax/runtime error. */
-(function(){
- const show=(message,isError)=>{
-  const el=document.getElementById("loginMsg");
-  if(el){el.textContent=message;el.className=isError?"msg err":"msg";}
- };
- const reveal=(user)=>{
-  const login=document.getElementById("login"),dash=document.getElementById("dashboard");
-  if(login)login.classList.add("hidden");
-  if(dash)dash.classList.remove("hidden");
-  const who=document.getElementById("who");
-  if(who)who.textContent=(user.email||"")+" · Quản trị viên";
- };
- async function client(){
-  if(!window.supabase||!window.supabase.createClient)throw new Error("Không tải được thư viện Supabase. Kiểm tra kết nối mạng hoặc bloqueador de conteúdo.");
-  return window.supabase.createClient("https://khbogefiijkvgojxzeyv.supabase.co","sb_publishable_PCX-iIFbEIBmWga8ORNuPw_CYAvhBGb",{
-   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-  });
- }
- let dbPromise=client();
- function safeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
- async function loadAdminLists(db){
-  const draft=document.getElementById("draftList"),library=document.getElementById("examList"),target=document.getElementById("targetExam");
-  if(draft)draft.textContent="Đang tải bản nháp…";
-  if(library)library.textContent="Đang tải thư viện…";
-  const {data,error}=await db.from("exams").select("*").order("created_at",{ascending:false});
-  if(error){
-   const message="Không tải được dữ liệu bộ đề: "+error.message;
-   if(draft)draft.textContent=message;if(library)library.textContent=message;
-   if(target)target.innerHTML='<option value="">'+safeText(message)+'</option>';
-   return;
-  }
-  const exams=data||[];
-  if(target)target.innerHTML=exams.map(e=>'<option value="'+safeText(e.id)+'">'+safeText(e.title)+' ('+safeText(e.status)+')</option>').join("");
-  const actions=(e,isDraft)=>'<span class="exam-state state-'+safeText(e.status||"draft")+'">'+({"draft":"📝 Bản nháp","published":"🚀 Đã xuất bản","important":"⭐ Quan trọng","active":"🟢 Đang sử dụng"}[e.status]||"📌 Chưa phân loại")+'</span><details class="record-menu"><summary class="record-menu-trigger">⋯ Thao tác</summary><div class="record-menu-panel"><button type="button" class="btn alt" data-fb-preview="'+safeText(e.id)+'">👁 Xem</button><button type="button" class="btn alt" data-fb-edit="'+safeText(e.id)+'">✏️ Sửa tên</button><button type="button" class="btn alt" data-fb-date="'+safeText(e.id)+'">📅 Sửa ngày đăng</button><button type="button" class="btn alt" data-fb-cover="'+safeText(e.id)+'">🎲 Ảnh Ngẫu nhiên</button><button type="button" class="btn alt" data-fb-theme="'+safeText(e.id)+'">🎨 Giao diện</button><button type="button" class="btn '+(e.is_locked?"warn":"alt")+'" data-fb-lock="'+safeText(e.id)+'" data-next-locked="'+(!e.is_locked)+'">'+(e.is_locked?"🔓 Mở khóa bài":"🔒 Khóa bài ôn")+'</button><button type="button" class="btn danger" data-fb-delete="'+safeText(e.id)+'">Xóa</button><button type="button" class="btn '+(e.status==="published"?"warn":"")+'" data-fb-status="'+safeText(e.id)+'" data-status="'+(e.status==="published"?"draft":"published")+'">'+(e.status==="published"?"Ẩn đề":"🚀 Xuất bản")+'</button></div></details>';
-  if(draft)draft.innerHTML=exams.filter(e=>e.status==="draft").map(e=>'<article class="admin-record"><div class="record-main"><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu hỏi <span class="record-dot">·</span> '+safeText(e.category||"Chưa phân nhóm")+'</div></div><div class="record-actions"><button type="button" class="btn alt" data-fb-preview="'+safeText(e.id)+'">👁 Xem nội dung</button><button type="button" class="btn" data-fb-status="'+safeText(e.id)+'" data-status="published">🚀 Xuất bản</button></div></article>').join("")||'<div class="msg">Chưa có bài đăng nháp nào.</div>';
-  if(library)library.innerHTML=exams.map(e=>'<article class="admin-record" data-library-status="'+safeText(e.status||"draft")+'"><div class="record-main"><b>'+safeText(e.title)+'</b><div class="muted">'+safeText(e.question_count||0)+' câu hỏi <span class="record-dot">·</span> '+safeText(e.category||"Chưa phân nhóm")+'</div></div><div class="record-tools">'+actions(e,e.status==="draft")+'</div></article>').join("")||'<div class="msg">Thư viện chưa có bộ đề nào.</div>';
-  if(typeof applyLibraryFilter==="function")applyLibraryFilter();else{const active=document.querySelector("[data-library-filter][aria-pressed=true]")?.dataset.libraryFilter||"published";document.querySelectorAll("#examList [data-library-status]").forEach(item=>item.style.display=(active==="published"?item.dataset.libraryStatus!=="draft":item.dataset.libraryStatus==="draft")?"":"none")}document.querySelectorAll("[data-fb-preview]").forEach(b=>b.onclick=async()=>{
-   const id=b.dataset.fbPreview,exam=exams.find(x=>x.id===id);if(!exam)return;
-   const panel=document.getElementById("draftPreview"),heading=document.getElementById("draftPreviewTitle"),meta=document.getElementById("draftPreviewMeta"),rows=document.getElementById("draftQuestionRows");
-   if(panel)panel.classList.remove("hidden");if(heading)heading.textContent=exam.title;if(meta)meta.textContent=(exam.question_count||0)+" câu · "+(exam.category||"")+" · "+exam.status;
-   if(rows)rows.textContent="Đang tải nội dung câu hỏi…";
-   const q=await db.from("questions").select("*").eq("exam_id",id).order("question_number",{ascending:true});
-   if(!rows)return;if(q.error){rows.textContent="Không tải được câu hỏi: "+q.error.message;return}
-   if(!q.data?.length){rows.textContent="Bộ đề chưa có dữ liệu câu hỏi trong bảng questions.";return}
-   rows.innerHTML=q.data.map(x=>'<article class="item"><b>Câu '+safeText(x.question_number)+'. '+safeText(x.question_text)+'</b><div>'+((x.options||[]).map((o,j)=>'<p>'+("ABCD"[j]||"")+" . "+safeText(o)+(j===Number(x.correct_option)?" ✓":"")+'</p>').join(""))+'</div><p>'+safeText(x.explanation||"")+'</p><p>'+safeText(x.citation||"")+'</p></article>').join("");
-   panel?.scrollIntoView({behavior:"smooth",block:"start"});
-  });
-  document.querySelectorAll("[data-fb-edit]").forEach(b=>b.onclick=async()=>{
-   const e=exams.find(x=>x.id===b.dataset.fbEdit);if(!e)return;
-   const title=prompt("Nhập tiêu đề mới:",e.title);if(title===null)return;
-   if(!title.trim()){alert("Tiêu đề không được để trống.");return}
-   const result=await db.from("exams").update({title:title.trim(),updated_at:new Date().toISOString()}).eq("id",e.id);
-   if(result.error){alert("Không sửa được: "+result.error.message);return}await loadAdminLists(db);
-  });
-  document.querySelectorAll("[data-fb-date]").forEach(b=>b.onclick=async()=>{const e=exams.find(x=>x.id===b.dataset.fbDate);if(!e)return;const current=e.created_at?new Date(e.created_at):new Date();const shown=String(current.getDate()).padStart(2,"0")+"-"+String(current.getMonth()+1).padStart(2,"0")+"-"+current.getFullYear();const value=prompt("Nhập ngày đăng mới (DD-MM-YYYY):",shown);if(value===null)return;const v=value.trim();const parts=v.match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!parts){alert("Ngày không hợp lệ. Hãy nhập theo định dạng DD-MM-YYYY, ví dụ 25-11-2026.");return}const day=Number(parts[1]),month=Number(parts[2]),year=Number(parts[3]);const date=new Date(year,month-1,day,current.getHours(),current.getMinutes(),current.getSeconds());if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day){alert("Ngày không tồn tại. Vui lòng kiểm tra lại.");return}const result=await db.from("exams").update({created_at:date.toISOString()}).eq("id",e.id);if(result.error){alert("Không thể cập nhật ngày đăng: "+result.error.message);return}await loadAdminLists(db);alert("Đã cập nhật ngày đăng.")});document.querySelectorAll("[data-fb-cover]").forEach(b=>b.onclick=async()=>{
-   
-   const exam=exams.find(x=>x.id===b.dataset.fbCover);if(!exam)return;
-   const cover=pickSakuraCover(exam.cover_image);
-   b.disabled=true;b.textContent="Đang đổi ảnh…";
-   try{const result=await db.from("exams").update({cover_image:cover,updated_at:new Date().toISOString()}).eq("id",exam.id).select("id,cover_image").single();
-    if(result.error)throw result.error;if(!result.data||result.data.cover_image!==cover)throw new Error("Máy chủ không xác nhận đã lưu ảnh bìa. Hãy kiểm tra quyền cập nhật.");
-    await loadAdminLists(db);alert("Đã đổi ảnh bìa cho bộ đề: "+exam.title);
-   }catch(err){alert("Không đổi được ảnh: "+(err.message||err));b.disabled=false;b.textContent="🎲 Ảnh Ngẫu nhiên";}
-  });
-  document.querySelectorAll("[data-fb-theme]").forEach(b=>b.onclick=async()=>{const exam=exams.find(x=>x.id===b.dataset.fbTheme);if(!exam)return;const labels={basic:"Cơ bản",sakura_night:"Sakura Night",midnight_glass:"Midnight Glass",cyber_neon:"Cyber Neon",snow_white:"Snow White",aurora:"Aurora"};const choices=["basic","sakura_night","midnight_glass","cyber_neon","snow_white","aurora"];const answer=prompt("Chọn giao diện cho bộ đề:\\n"+choices.map((key,i)=>(i+1)+". "+labels[key]).join("\\n")+"\\n\\nNhập số từ 1 đến 6:",String(Math.max(1,choices.indexOf(exam.theme||"basic")+1)));if(answer===null)return;const n=Number(answer);if(!Number.isInteger(n)||n<1||n>choices.length){alert("Lựa chọn không hợp lệ.");return}const theme=choices[n-1];if(theme===(exam.theme||"basic"))return;b.disabled=true;try{const result=await db.from("exams").update({theme}).eq("id",exam.id).select("id,theme").single();if(result.error)throw result.error;if(!result.data||result.data.theme!==theme)throw new Error("Máy chủ chưa xác nhận giao diện mới.");await loadAdminLists(db);alert("Đã đổi giao diện "+labels[theme]+". Tiến độ và câu trả lời của người học được giữ nguyên.")}catch(err){alert("Không đổi được giao diện: "+(err.message||err));b.disabled=false}});document.querySelectorAll("[data-fb-status]").forEach(b=>b.onclick=async()=>{if(b.dataset.status===undefined)return;const result=await db.from("exams").update({status:b.dataset.status,updated_at:new Date().toISOString()}).eq("id",b.dataset.fbStatus);if(result.error){alert("Không cập nhật được trạng thái: "+result.error.message);await loadAdminLists(db);return;}await loadAdminLists(db);});
-  document.querySelectorAll("[data-fb-toggle]").forEach(b=>b.onclick=async()=>{
-   const result=await db.from("exams").update({status:b.dataset.next,updated_at:new Date().toISOString()}).eq("id",b.dataset.fbToggle);
-   if(result.error){alert("Không cập nhật được: "+result.error.message);return}await loadAdminLists(db);
-  });
-  document.querySelectorAll("[data-fb-lock]").forEach(b=>b.onclick=async()=>{
-   const exam=exams.find(e=>String(e.id)===String(b.dataset.fbLock));if(!exam)return;
-   const next=b.dataset.nextLocked==="true";
-   if(!confirm((next?"Khóa":"Mở khóa")+" bài ôn \""+exam.title+"\"?"))return;
-   b.disabled=true;const label=b.textContent;b.textContent="Đang cập nhật…";
-   try{const result=await db.from("exams").update({is_locked:next,updated_at:new Date().toISOString()}).eq("id",exam.id).select("id,is_locked").single();
-    if(result.error)throw result.error;if(!result.data||Boolean(result.data.is_locked)!==next)throw new Error("Máy chủ chưa xác nhận trạng thái khóa.");
-    await loadAdminLists(db);
-   }catch(err){alert("Không cập nhật được trạng thái khóa: "+(err.message||err));b.disabled=false;b.textContent=label;}
-  });
-  document.querySelectorAll("[data-fb-delete]").forEach(b=>b.onclick=async()=>{
-   const e=exams.find(x=>x.id===b.dataset.fbDelete);if(!e)return;
-   if(!confirm('Bạn chắc chắn muốn xóa "'+e.title+'"?'))return;
-   if(prompt('Nhập XOA để xác nhận xóa bộ đề và câu hỏi liên quan:')!=="XOA")return;
-   const result=await db.from("exams").delete().eq("id",e.id);
-   if(result.error){alert("Không xóa được: "+result.error.message);return}await loadAdminLists(db);
-  });
- }
- async function enter(user,db){
-  const {data,error}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
-  if(error)throw new Error("Đăng nhập thành công nhưng không đọc được quyền admin: "+error.message);
-  if(data?.role!=="admin")throw new Error("Tài khoản đã đăng nhập nhưng hồ sơ chưa có role=admin.");
-  if(window.__adminBoot)window.__adminBoot.show("Đang tải dữ liệu quản trị","Đang đồng bộ thư viện đề, bản nháp và thiết lập website…");
-  await loadAdminLists(db);
-  if(typeof window.refresh==="function")try{await window.refresh();}catch(e){console.error("Main refresh failed",e);}
-  reveal(user);
-  show("Đã đăng nhập và xác minh quyền quản trị.",false);
-  if(window.__adminBoot)window.__adminBoot.hide();
- }
- document.addEventListener("submit",async function(e){
-  if(!e.target||e.target.id!=="examForm")return;
-  e.preventDefault();e.stopImmediatePropagation();
-  const form=e.target,button=form.querySelector('button[type="submit"],button:not([type])');
-  const title=document.getElementById("title").value.trim();
-  let slug=document.getElementById("slug").value.trim().toLowerCase();
-  slug=slug.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"");
-  const status=document.getElementById("status").value;
-  if(!title||!slug){alert("Vui lòng nhập tên bộ đề và mã định danh (slug).");return;}
-  if(button){button.disabled=true;button.textContent="Đang tạo bộ đề…";}
-  try{
-   const db=await dbPromise;
-   const {data:auth,error:authError}=await db.auth.getUser();
-   if(authError)throw authError;
-   if(!auth?.user)throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
-   const row={title,slug,category:document.getElementById("category").value,status,description:document.getElementById("description").value.trim(),source_notes:document.getElementById("source").value.trim(),theme:document.getElementById("theme").value||"basic",created_by:auth.user.id};
-   const {data,error}=await db.from("exams").insert(row).select("*").single();
-   if(error)throw error;
-   form.reset();
-   await loadAdminLists(db);
-   if(typeof window.refresh==="function")try{await window.refresh();}catch(_){}
-   alert('Đã tạo bộ đề "'+title+'" thành công.');
-  }catch(err){alert("Không tạo được bộ đề: "+(err?.message||String(err)));}
-  finally{if(button){button.disabled=false;button.textContent="Tạo bộ đề";}}
- },true);
- document.addEventListener("submit",async function(e){
-  if(!e.target||e.target.id!=="loginForm")return;
-  e.preventDefault();e.stopImmediatePropagation();
-  if(window.__adminBoot)window.__adminBoot.show("Đang xác thực tài khoản","Đang kiểm tra quyền quản trị và tải dữ liệu…");
-  const button=e.target.querySelector('button[type="submit"],button:not([type])');
-  if(button){button.disabled=true;button.textContent="Đang đăng nhập…";}
-  show("Đang kết nối máy chủ xác thực…",false);
-  try{
-   const db=await dbPromise;
-   const {data,error}=await db.auth.signInWithPassword({
-    email:document.getElementById("email").value.trim(),
-    password:document.getElementById("password").value
-   });
-   if(error)throw new Error("Supabase từ chối đăng nhập: "+error.message);
-   if(!data?.user||!data?.session)throw new Error("Máy chủ không trả về phiên đăng nhập.");
-   await enter(data.user,db);
-  }catch(err){show("Không thể vào trang quản trị: "+(err&&err.message?err.message:String(err)),true);if(window.__adminBoot)window.__adminBoot.hide();}
-  finally{if(button){button.disabled=false;button.textContent="Đăng nhập";}}
- },true);
- window.addEventListener("error",function(e){
-  if(document.getElementById("login")&&!document.getElementById("login").classList.contains("hidden")){
-   show("Lỗi JavaScript trên trang: "+(e.message||"Không xác định")+". Hãy gửi ảnh màn hình cho tôi.",true);
-  }
- });
- window.addEventListener("unhandledrejection",function(e){
-  if(document.getElementById("login")&&!document.getElementById("login").classList.contains("hidden")){
-   const reason=e.reason;show("Lỗi xử lý đăng nhập: "+(reason&&reason.message?reason.message:String(reason)),true);
-  }
- });
- dbPromise.then(async db=>{
-  try{
-   const {data,error}=await db.auth.getSession();
-   if(error)throw error;
-   if(data?.session?.user)await enter(data.session.user,db);
-   else if(window.__adminBoot)window.__adminBoot.hide();
-  }catch(err){show("Không khôi phục được phiên đăng nhập: "+(err.message||String(err)),true);if(window.__adminBoot)window.__adminBoot.hide();}
- }).catch(err=>{show("Không khởi tạo được xác thực: "+(err.message||String(err)),true);if(window.__adminBoot)window.__adminBoot.hide();});
-
- // Independent import handlers: do not depend on the main admin script.
- let importRows=[],importDb=null;
- const el=id=>document.getElementById(id);
- const status=(s,bad=false)=>{const n=el("importMsg");if(n){n.textContent=s;n.className=bad?"msg err":"msg";}};
- const normalizeImport=input=>{
-  const a=Array.isArray(input)?input:input?.questions;
-  if(!Array.isArray(a)||!a.length)throw Error("JSON không có mảng câu hỏi.");
-  return a.map((q,i)=>{
-   const opts=Array.isArray(q.options)?q.options:["A","B","C","D"].map(k=>q.options?.[k]);
-   if(opts.length!==4||opts.some(x=>!String(x??"").trim()))throw Error("Câu "+(i+1)+" phải có đủ 4 phương án.");
-   let ans=q.correct_option??q.correct_answer??q.answer;
-   if(typeof ans==="string")ans=/^[A-D]$/i.test(ans.trim())?"ABCD".indexOf(ans.trim().toUpperCase()):Number(ans);
-   ans=Number(ans);
-   if(!Number.isInteger(ans)||ans<0||ans>3)throw Error("Câu "+(i+1)+" thiếu đáp án đúng (0=A, 1=B, 2=C, 3=D).");
-   const text=String(q.question_text??q.content??q.question??"").trim();
-   if(!text)throw Error("Câu "+(i+1)+" thiếu nội dung.");
-   return {question_number:Number(q.question_number)||i+1,topic:String(q.topic||""),question_text:text,options:opts.map(String),correct_option:ans,explanation:String(q.explanation||""),citation:String(q.citation||q.legal_reference||""),source_excerpt:String(q.source_excerpt||"")};
-  });
- };
- const previewImport=(rows,source)=>{
-  importRows=rows;
-  el("preview").classList.remove("hidden");
-  const topicCounts=new Map();rows.forEach(q=>{const t=q.topic||"Chưa phân loại";topicCounts.set(t,(topicCounts.get(t)||0)+1);});
-  el("previewSummary").textContent="Đã đọc "+rows.length+" câu từ "+source+". Nhận diện "+topicCounts.size+" chuyên đề: "+[...topicCounts].map(([name,count])=>name+" ("+count+" câu)").join("; ")+". Vui lòng kiểm tra trước khi lưu.";
-  el("previewErrors").textContent="";
-  el("previewRows").innerHTML=rows.map(q=>'<article class="item"><p><b>Chuyên đề: '+safeText(q.topic||"CHƯA PHÂN LOẠI")+'</b></p><b>Câu '+q.question_number+'. '+safeText(q.question_text)+'</b><div>'+q.options.map((o,i)=>'<p>'+("ABCD"[i])+'. '+safeText(o)+(i===q.correct_option?' ✓ Đáp án đúng':'')+'</p>').join("")+'</div><p>Giải thích: '+safeText(q.explanation||"Chưa có")+'</p><p>Viện dẫn: '+safeText(q.citation||"Chưa có")+'</p></article>').join("");
-  el("confirmImport").disabled=!el("targetExam").value;
-  status("Bản xem trước chưa được lưu. Chọn bộ đề đích rồi xác nhận.");
- };
- const readJsonFallback=async file=>{
-  try{const raw=file?await file.text():el("json").value;const rows=normalizeImport(JSON.parse(raw));if(file)el("json").value=raw;previewImport(rows,file?.name||"JSON");}
-  catch(e){el("preview").classList.add("hidden");status("Không đọc được JSON: "+(e.message||e),true);}
- };
- el("parseJson").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();readJsonFallback(null);},true);
- el("jsonFile").addEventListener("change",e=>{e.stopImmediatePropagation();if(e.target.files?.[0])readJsonFallback(e.target.files[0]);},true);
- const parseDocxFallback=async file=>{
-  await window.ensureJSZip();
-  const zip=await JSZip.loadAsync(file),entry=zip.file("word/document.xml");
-  if(!entry)throw Error("File Word không chứa word/document.xml hợp lệ.");
-  const xml=await entry.async("string"),doc=new DOMParser().parseFromString(xml,"application/xml");
-  if(doc.getElementsByTagName("parsererror").length)throw Error("Không đọc được cấu trúc DOCX.");
-  const paras=[...doc.getElementsByTagNameNS("*","p")].map(p=>{
-   const text=[...p.getElementsByTagNameNS("*","t")].map(n=>n.textContent||"").join("").replace(/\s+/g," ").trim();
-   if(!text)return null;
-   let red=false;
-   for(const color of p.getElementsByTagNameNS("*","color")){
-    const v=(color.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main","val")||color.getAttribute("w:val")||color.getAttribute("val")||"").replace("#","").toUpperCase();
-    if(/^(FF0000|C00000|C0504D|E60000|RED)$/.test(v)||(/^[A-F0-9]{6}$/.test(v)&&parseInt(v.slice(0,2),16)>150&&parseInt(v.slice(2,4),16)<100&&parseInt(v.slice(4,6),16)<100)){red=true;break;}
-   }
-   return {text,red};
-  }).filter(Boolean);
-  const splitAt=paras.findIndex(p=>/^\s*PHẦN\s+II\s*\.\s*ĐÁP\s*ÁN/i.test(p.text));
-  const partI=splitAt<0?paras:paras.slice(0,splitAt),partII=splitAt<0?[]:paras.slice(splitAt+1);
-  const answerKey=new Map(),answerDetails=new Map();let activeNo=null;
-  for(const p of partII){
-   const m=p.text.match(/^\s*Câu\s*(\d+)\s*[:.]\s*Đáp\s*án\s*([A-D])\b/i);
-   if(m){activeNo=Number(m[1]);answerKey.set(activeNo,"ABCD".indexOf(m[2].toUpperCase()));answerDetails.set(activeNo,{explanation:"",citation:""});continue;}
-   if(activeNo!==null&&!/^\s*\d+\./.test(p.text)){
-    const d=answerDetails.get(activeNo);if(!d)continue;
-    const cm=p.text.match(/(?:Viện dẫn|Căn cứ)(?:\s*[:：]\s*|\s+)(.*)$/i);
-    if(cm){const before=p.text.slice(0,cm.index).trim();if(before)d.explanation+=(d.explanation?"\n":"")+before;d.citation+=(d.citation?"\n":"")+cm[1].trim();}
-    else d.explanation+=(d.explanation?"\n":"")+p.text.trim();
-   }
-  }
-  const blocks=[];let cur=null,activeTopic="";
-  for(const p of partI){
-   // Word may store the leading 1., 2., ... as automatic numbering, so it is absent from paragraph text.
-   // The source file marks topic headings with an uppercase title followed by "(N câu)".
-   const heading=p.text.match(/^\s*(?:\d{1,2}\.\s*)?(.+?)\s*\(\s*\d+\s*câu\s*\)\s*$/i);
-   if(heading){
-    const headingTitle=heading[1].replace(/\s+/g," ").trim();
-    if(headingTitle && headingTitle===headingTitle.toLocaleUpperCase("vi-VN")){
-     activeTopic=headingTitle;
-     continue;
-    }
-   }
-   const m=p.text.match(/^\s*(?:Câu|Cau)\s*(\d+)\s*[.:)\-]?\s*(.*)$/i);
-   if(m&&!/^\s*(?:đáp án|đáp an)\b/i.test(m[2]||"")){
-    if(cur)blocks.push(cur);
-    cur={number:Number(m[1]),topic:activeTopic,parts:[],options:["","","",""],reds:[false,false,false,false]};
-    if(m[2])cur.parts.push({text:m[2],red:p.red});
-    continue;
-   }
-   if(cur)cur.parts.push(p);
-  }
-  if(cur)blocks.push(cur);
-  if(!blocks.length)throw Error("Không tìm thấy câu hỏi. Bộ đọc đã đọc "+paras.length+" đoạn văn nhưng không nhận diện được tiêu đề dạng “Câu 1:”.");
-  const warnings=[];
-  const rows=blocks.map(b=>{
-   const question=[];let seenOption=false,explanation=[],citation=[];
-   for(const p of b.parts){
-    const s=p.text;
-    const om=s.match(/^\s*([A-Da-d])\s*[.\):\-]\s*(.*)$/);
-    if(om){const idx="ABCD".indexOf(om[1].toUpperCase());b.options[idx]=om[2].trim();b.reds[idx]=p.red;seenOption=true;continue;}
-    if(seenOption&&/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]/i.test(s)){explanation.push(s.replace(/^\s*(giải thích|giải đáp|phân tích)\s*[:：-]?\s*/i,""));continue;}
-    if(seenOption&&/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]/i.test(s)){citation.push(s.replace(/^\s*(viện dẫn|căn cứ|văn bản viện dẫn|cơ sở pháp lý)\s*[:：-]?\s*/i,""));continue;}
-    if(!seenOption)question.push(s);
-    else if(explanation.length)explanation.push(s);
-    else if(citation.length)citation.push(s);
-   }
-   if(b.options.some(x=>!x))throw Error("Câu "+b.number+" chưa nhận diện đủ 4 phương án A–D. Tài liệu mẫu đang dùng phương án chữ thường a., b., c., d.; hãy kiểm tra bố cục câu này.");
-   if(!question.length)throw Error("Câu "+b.number+" thiếu nội dung câu hỏi.");
-   const red=b.reds.map((v,i)=>v?i:-1).filter(i=>i>=0),key=answerKey.get(b.number);
-   let answer;
-   if(key!==undefined){answer=key;if(red.length!==1||red[0]!==key)warnings.push("Câu "+b.number+": đáp án Phần II là "+ "ABCD"[key]+"; hệ thống ưu tiên đáp án Phần II.");}
-   else if(red.length===1)answer=red[0];
-   else throw Error("Câu "+b.number+" không có đáp án trong Phần II và không có đúng một phương án màu đỏ.");
-   const detail=answerDetails.get(b.number)||{explanation:"",citation:""};
-   return {question_number:b.number,topic:b.topic||"",question_text:question.join("\n"),options:b.options,correct_option:answer,explanation:explanation.join("\n").trim()||detail.explanation,citation:citation.join("\n").trim()||detail.citation,source_excerpt:""};
-  });
-  const missing=blocks.filter(b=>!answerKey.has(b.number)).map(b=>b.number);
-  if(missing.length)warnings.push("Không tìm thấy đáp án Phần II cho câu: "+missing.join(", ")+". Các câu này được xác định từ màu đỏ ở Phần I.");
-  previewImport(normalizeImport(rows),file.name);
-  if(warnings.length){const n=el("previewErrors");if(n)n.textContent=warnings.join(" ");}
- };
- el("parseDocx").addEventListener("click",async e=>{e.preventDefault();e.stopImmediatePropagation();try{const f=el("docxFile").files?.[0];if(!f)throw Error("Hãy chọn file Word .docx.");await parseDocxFallback(f);}catch(err){el("preview").classList.add("hidden");status("Không đọc được Word: "+(err.message||err),true);}},true);
- el("targetExam").addEventListener("change",()=>{el("confirmImport").disabled=!importRows.length||!el("targetExam").value;},true);
- el("cancelPreview").addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();importRows=[];el("preview").classList.add("hidden");status("Đã hủy bản xem trước.");},true);
- el("confirmImport").addEventListener("click",async e=>{
-  e.preventDefault();e.stopImmediatePropagation();
-  try{
-   const examId=el("targetExam").value;if(!examId)throw Error("Hãy chọn bộ đề đích.");if(!importRows.length)throw Error("Chưa có câu hỏi để lưu.");
-   if(!confirm("Xác nhận lưu "+importRows.length+" câu hỏi vào bộ đề đã chọn?"))return;
-   e.target.disabled=true;e.target.textContent="Đang lưu…";
-   const db=await dbPromise;const {data:userData,error:userError}=await db.auth.getUser();if(userError)throw userError;if(!userData?.user)throw Error("Phiên đăng nhập hết hạn. Hãy đăng nhập lại.");
-   const {data:existing,error:readError}=await db.from("questions").select("question_number").eq("exam_id",examId).limit(1);if(readError)throw readError;if(existing?.length)throw Error("Bộ đề đích đã có câu hỏi. Để tránh nhập trùng, hệ thống dừng lại và không ghi dữ liệu.");
-   const rows=importRows.map(q=>({...q,exam_id:examId}));
-   const {error}=await db.from("questions").insert(rows);if(error)throw error;
-   const {error:updateError}=await db.from("exams").update({question_count:rows.length,updated_at:new Date().toISOString()}).eq("id",examId);if(updateError)throw updateError;
-   importRows=[];el("preview").classList.add("hidden");el("json").value="";el("docxFile").value="";el("jsonFile").value="";status("Đã nhập thành công "+rows.length+" câu hỏi.");if(typeof loadAdminLists==="function")await loadAdminLists(db);if(typeof window.refresh==="function")await window.refresh();
-  }catch(err){status("Không lưu được bộ đề: "+(err.message||err),true);}
-  finally{e.target.disabled=!importRows.length||!el("targetExam").value;e.target.textContent="Xác nhận và lưu bộ đề";}
- },true);
-
-})();
-</script>
-<script>
 /* Independent library answer editor: updates only questions.correct_option. */
 (function(){
  "use strict";
@@ -1470,7 +1166,7 @@ guard();
    say("Đã sửa câu "+question.question_number+": đáp án "+optionLetter(previous)+" → "+optionLetter(next)+". Nội dung và giải thích được giữ nguyên.","success");
   }catch(error){say("Không lưu được đáp án câu "+question.question_number+": "+(error?.message||error),"error");button.disabled=false;button.textContent="Lưu đáp án";}
  });
- db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ db=window.__adminDb||window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.__adminDb=db;
  db.auth.getSession().then(({data,error})=>{if(error){say("Không đọc được phiên đăng nhập: "+error.message,"error");return;}if(data?.session)initForSession(data.session);else say("Đăng nhập tài khoản quản trị để mở công cụ sửa đáp án.");});
  db.auth.onAuthStateChange((_event,session)=>{Promise.resolve().then(()=>initForSession(session));});
 })();

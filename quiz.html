@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="preconnect" href="https://khbogefiijkvgojxzeyv.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="briefing">
-  
+
 <title>Luyện Thi Xuân Hiếu</title>
 <meta name="description" content="Luyện Thi Xuân Hiếu ">
 <meta property="og:title" content="Luyện Thi">
@@ -16,8 +16,6 @@
 <meta name="twitter:title" content="Luyện Thi Xuân Hiếu">
 <meta name="twitter:description" content="Luyện Thi Xuân Hiếu">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     /* Ẩn bài ôn cho đến khi xác minh xong quyền truy cập, tránh lộ tiến độ/bài cũ. */
@@ -847,280 +845,6 @@
       }
     }
 
-    /* Floating back-to-top control: available while navigating long exams */
-    .back-to-top {
-      position: fixed;
-      right: 22px;
-      bottom: 24px;
-      z-index: 9999;
-      width: 44px;
-      height: 44px;
-      border: 1px solid rgba(255,255,255,.22);
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #1f4e5f;
-      color: #fff;
-      box-shadow: 0 5px 18px rgba(0,0,0,.22);
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(8px);
-      transition: opacity .2s ease, transform .2s ease, visibility .2s;
-    }
-    .back-to-top.is-visible {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-    .back-to-top:hover { background: #173b49; transform: translateY(-2px); }
-    .back-to-top:focus-visible { outline: 3px solid #f2b705; outline-offset: 3px; }
-    @media (max-width: 640px) {
-      .back-to-top { right: 14px; bottom: 16px; width: 40px; height: 40px; }
-    }
-
-    /* ===== Mobile-first refinement: cleaner controls and question cards ===== */
-    @media (max-width: 600px) {
-      html, body { max-width: 100%; overflow-x: hidden; }
-      body { font-size: 15px; }
-      .page-grid {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 auto !important;
-        padding: 10px !important;
-        gap: 12px !important;
-        box-sizing: border-box;
-      }
-      .dossier-header {
-        padding: 14px !important;
-        border-radius: 14px !important;
-      }
-      .dossier-bar {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        gap: 8px !important;
-        margin-bottom: 12px !important;
-        padding-bottom: 10px !important;
-      }
-      .dossier-bar > a { min-height: 38px !important; }
-      #save-status { margin-left: auto; max-width: 48%; font-size: .68rem !important; text-align: right; }
-      .title { font-size: clamp(1.45rem, 6vw, 1.8rem) !important; line-height: 1.2 !important; }
-      .standfirst { font-size: .88rem !important; line-height: 1.5 !important; }
-
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
-      .figure-card { min-width: 0; min-height: 82px !important; padding: 11px !important; border-radius: 12px !important; }
-      .figure-label { font-size: .68rem !important; line-height: 1.3 !important; }
-      .figure-value { font-size: 1.22rem !important; line-height: 1.2 !important; }
-      .figure-sub { font-size: .68rem !important; line-height: 1.3 !important; }
-
-      .controls-panel {
-        padding: 13px !important;
-        gap: 12px !important;
-        border-radius: 14px !important;
-      }
-      .controls-row {
-        display: grid !important;
-        grid-template-columns: minmax(0, 1fr) !important;
-        gap: 11px !important;
-      }
-      .field-group { min-width: 0; gap: 5px !important; }
-      .field-label { font-size: .72rem !important; letter-spacing: .08em !important; }
-      .control-input, .control-select {
-        width: 100% !important;
-        min-width: 0 !important;
-        min-height: 44px !important;
-        padding: 9px 12px !important;
-        font-size:  .94rem !important;
-        border-radius: 10px !important;
-        box-sizing: border-box !important;
-      }
-      .controls-row > .btn-row {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 8px !important;
-      }
-      .controls-row > .btn-row .btn {
-        min-width: 0 !important;
-        min-height: 44px !important;
-        padding: 9px 8px !important;
-        white-space: normal !important;
-        font-size: .82rem !important;
-        line-height: 1.25 !important;
-      }
-
-      .mode-bar {
-        display: grid !important;
-        grid-template-columns: minmax(0, 1fr) !important;
-        gap: 10px !important;
-        padding-top: 12px !important;
-      }
-      .seg-group {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 7px !important;
-        width: 100% !important;
-      }
-      .seg-btn {
-        width: 100% !important;
-        min-width: 0 !important;
-        min-height: 44px !important;
-        padding: 8px 7px !important;
-        font-size: .78rem !important;
-        line-height: 1.25 !important;
-        white-space: normal !important;
-        overflow-wrap: anywhere;
-        border-radius: 10px !important;
-      }
-      .mode-bar > .btn-row {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 8px !important;
-        width: 100% !important;
-      }
-      .mode-bar > .btn-row .btn {
-        width: 100% !important;
-        min-width: 0 !important;
-        min-height: 44px !important;
-        padding: 8px 7px !important;
-        font-size: .8rem !important;
-        line-height: 1.25 !important;
-        white-space: normal !important;
-      }
-
-      .workspace { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
-      #question-stage { min-width: 0 !important; }
-      .question-card {
-        min-width: 0 !important;
-        padding: 14px !important;
-        gap: 13px !important;
-        border-radius: 14px !important;
-      }
-      .q-header {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: flex-start !important;
-        justify-content: flex-start !important;
-        gap: 8px !important;
-        padding-bottom: 10px !important;
-      }
-      .q-meta-left {
-        display: flex !important;
-        flex: 1 1 100% !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        gap: 6px !important;
-        min-width: 0 !important;
-      }
-      .q-index-badge { font-size: .75rem !important; padding: 5px 8px !important; }
-      .topic-tag {
-        max-width: 100% !important;
-        font-size: .64rem !important;
-        line-height: 1.35 !important;
-        white-space: normal !important;
-        overflow-wrap: anywhere !important;
-        padding: 4px 7px !important;
-      }
-      .bookmark-btn {
-        min-height: 38px !important;
-        padding: 7px 11px !important;
-        font-size: .82rem !important;
-        border-radius: 9px !important;
-      }
-      .q-stem {
-        margin: 0 !important;
-        font-size: 1.08rem !important;
-        line-height: 1.5 !important;
-        letter-spacing: 0 !important;
-        overflow-wrap: anywhere;
-      }
-      .options-list { gap: 8px !important; }
-      .option-btn {
-        grid-template-columns: 28px minmax(0, 1fr) !important;
-        gap: 9px !important;
-        min-height: 48px !important;
-        padding: 10px !important;
-        border-radius: 10px !important;
-        font-size: .9rem !important;
-        line-height: 1.5 !important;
-      }
-      .opt-letter { width: 27px !important; height: 27px !important; font-size: .78rem !important; }
-      .option-btn .opt-status { grid-column: 2 !important; max-width: none !important; font-size: .66rem !important; }
-      .sidebar { display: flex !important; flex-direction: column !important; gap: 10px !important; }
-      .aside-box { min-width: 0 !important; padding: 13px !important; border-radius: 13px !important; }
-      .nav-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 5px !important; }
-      .nav-cell { min-height: 36px !important; }
-      .back-to-top { right: 12px !important; bottom: 18px !important; width: 42px !important; height: 42px !important; }
-    }
-
-    @media (min-width: 601px) and (max-width: 820px) {
-      .page-grid { width: 100% !important; padding: 16px !important; }
-      .controls-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-      .controls-row > .btn-row { grid-column: 1 / -1; }
-      .seg-group { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .workspace { grid-template-columns: minmax(0, 1fr) !important; }
-    }
-
-
-    /* Quick question navigation on phones after an answer is selected */
-    .mobile-question-nav { display: none; }
-    @media (max-width: 600px) {
-      .mobile-question-nav {
-        position: fixed;
-        left: 50%;
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-        transform: translateX(-50%);
-        z-index: 9997;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 16px;
-        min-width: 174px;
-        padding: 7px 10px;
-        border: 1px solid rgba(31,78,95,.18);
-        border-radius: 999px;
-        background: rgba(255,255,255,.96);
-        box-shadow: 0 5px 22px rgba(0,0,0,.2);
-        backdrop-filter: blur(10px);
-      }
-      .mobile-question-nav button {
-        width: 46px;
-        height: 46px;
-        flex: 0 0 46px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: 0;
-        border-radius: 50%;
-        background: #1f4e5f;
-        color: #fff;
-        font-size: 29px;
-        font-weight: 600;
-        line-height: 1;
-        cursor: pointer;
-        touch-action: manipulation;
-      }
-      .mobile-question-nav button:disabled {
-        background: #e7e5df;
-        color: #a6a39b;
-        cursor: not-allowed;
-      }
-      .mobile-question-nav .mobile-nav-count {
-        min-width: 46px;
-        color: #344b50;
-        font-size: 12px;
-        font-weight: 700;
-        text-align: center;
-        white-space: nowrap;
-      }
-      body:has(.mobile-question-nav) { padding-bottom: 82px; }
-    }
-
-  
 /* Admin-managed shared exam themes */
 /* ===== Sakura Night theme — shared by every exam slug; visual-only ===== */
     body.sakura-night {
@@ -1383,7 +1107,6 @@
       body.sakura-night::before, body.sakura-night::after { animation: none; }
     }
 
-
     /* ===== Additional per-exam themes (presentation only) ===== */
     body.midnight-glass,body.cyber-neon,body.aurora,body.snow-white{--rounded:14px;--rounded-lg:20px;--rounded-full:999px;background-attachment:fixed}
     body.midnight-glass{color-scheme:dark;--background:#07111f;--surface-container-low:rgba(17,31,51,.94);--surface-container:rgba(23,41,66,.96);--surface-container-high:#29405f;--on-surface:#eaf4ff;--on-surface-variant:#a9bdd5;--outline:#83bfff;--outline-variant:rgba(130,184,235,.22);--primary:#72b7ff;--on-primary:#07182b;--primary-container:#c1e2ff;--on-primary-container:#102c49;--secondary:#9d9bff;--tertiary:#79e0df;--positive:#70dfb0;--positive-bg:rgba(39,153,112,.18);--warning:#ffd18a;--warning-bg:rgba(201,145,64,.16);--error:#ff8fa8;--error-bg:rgba(196,63,91,.18);--focus:#85c6ff;background:radial-gradient(ellipse at 10% 0%,rgba(59,130,246,.22),transparent 34rem),radial-gradient(ellipse at 92% 12%,rgba(139,92,246,.18),transparent 32rem),linear-gradient(145deg,#06101d,#0c1729 52%,#080f1d)}
@@ -1467,7 +1190,6 @@
     @media(max-width:960px){body.midnight-glass .workspace,body.cyber-neon .workspace,body.aurora .workspace{grid-template-columns:1fr}}
     @media(max-width:640px){body.midnight-glass .page-grid,body.cyber-neon .page-grid,body.aurora .page-grid,body.snow-white .page-grid{padding:12px;gap:14px}body.midnight-glass .dossier-header,body.cyber-neon .dossier-header,body.aurora .dossier-header,body.snow-white .dossier-header{padding:18px;border-radius:16px}body.midnight-glass .question-card,body.cyber-neon .question-card,body.aurora .question-card,body.snow-white .question-card{padding:16px}}
 
-
     /* ===== Midnight Glass layout refinement: spacing, alignment and responsive flow ===== */
     body.midnight-glass{--space-xs:6px;--space-sm:10px;--space-md:16px;--space-lg:22px;background-attachment:fixed}
     body.midnight-glass .page-grid{width:min(100% - 40px,1360px);max-width:1360px;margin-inline:auto;padding:24px 0 40px;gap:20px;overflow:visible}
@@ -1545,7 +1267,6 @@
     }
     @media(prefers-reduced-motion:reduce){body.midnight-glass .question-card{animation:none}}
 
-  
     /* ===== Shared layout refinement: Cyber Neon, Snow White, Aurora ===== */
     body.cyber-neon, body.snow-white, body.aurora {
       --space-xs: 6px;
@@ -1969,7 +1690,6 @@
       body.aurora .dossier-meta { font-size: .62rem; }
     }
 
-  
     /* Floating back-to-top control: available while navigating long exams */
     .back-to-top {
       position: fixed;
@@ -2188,7 +1908,6 @@
       .workspace { grid-template-columns: minmax(0, 1fr) !important; }
     }
 
-
     /* Quick question navigation on phones after an answer is selected */
     .mobile-question-nav { display: none; }
     @media (max-width: 600px) {
@@ -2243,8 +1962,6 @@
       body:has(.mobile-question-nav) { padding-bottom: 82px; }
     }
 
-  
-
     /* Clear answer feedback: green ring for the correct option, red ring for the selected wrong option */
     .option-btn.is-correct {
       border: 2px solid #20a66a !important;
@@ -2291,7 +2008,6 @@
         to { transform: scale(1); }
       }
     }
-
 
     /* Tablet and compact-phone layout: let the question index use the full row */
     @media (max-width: 820px) {
@@ -2711,8 +2427,6 @@ html.exam-access-pending #examBootScreen{display:flex}
       <span>Phím tắt: 1–4 chọn A–D · Mũi tên Trái/Phải chuyển câu · F đánh dấu xem lại.</span>
     </footer>
   </div>
-
-  <api-shim></api-shim>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
     const SUPABASE_URL = "https://khbogefiijkvgojxzeyv.supabase.co";
@@ -3102,14 +2816,7 @@ html.exam-access-pending #examBootScreen{display:flex}
       } catch (e) {
         /* localStorage may be disabled or full */
       }
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
-          await window.notebookAppApi.setAppState(getPersistableState());
-        }
-        if (statusEl) statusEl.textContent = localSaved ? `Đã tự động lưu trên thiết bị` : `Không thể lưu tiến độ`;
-      } catch (e) {
-        if (statusEl) statusEl.textContent = localSaved ? `Đã tự động lưu trên thiết bị` : `Lưu tạm trong phiên`;
-      }
+      if (statusEl) statusEl.textContent = localSaved ? `Đã tự động lưu trên thiết bị` : `Không thể lưu tiến độ`;
     }
 
     function selectAnswer(qId, optIdx) {
@@ -3340,14 +3047,15 @@ html.exam-access-pending #examBootScreen{display:flex}
         rows.push([q.id, `"` + getTopicName(q.topic).replace(/"/g, `""`) + `"`, uStr, cStr, res, flg]);
       });
       const csvContent = `\uFEFF` + rows.map(function(r) { return r.join(`,`); }).join(`\n`);
-      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
-        window.notebookAppApi.triggerFileDownload({
-          content: csvContent,
-          contentType: `text/csv`,
-          encoding: `UTF-8`,
-          filename: `ket-qua-luyen-thi-2026.csv`
-        });
-      }
+      const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `ket-qua-luyen-thi-2026.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     document.addEventListener(`keydown`, function(e) {
@@ -3534,14 +3242,6 @@ html.exam-access-pending #examBootScreen{display:flex}
       } catch (e) {
         /* ignore invalid or unavailable local progress */
       }
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-          const appSaved = await window.notebookAppApi.getAppState();
-          if (appSaved && typeof appSaved === `object`) saved = appSaved;
-        }
-      } catch (e) {
-        /* keep the browser-saved progress */
-      }
       if (saved && typeof saved === `object`) {
         if (saved.topic && (saved.topic === "all" || TOPICS.some(t => t.id === saved.topic))) state.topic = saved.topic;
         if (saved.filter) state.filter = saved.filter;
@@ -3580,9 +3280,6 @@ html.exam-access-pending #examBootScreen{display:flex}
 
       render();
       document.documentElement.classList.remove("exam-access-pending");
-      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
-        window.notebookAppApi.notifyAppReady();
-      }
     }
 
     document.addEventListener('DOMContentLoaded', function setupBackToTop() {
